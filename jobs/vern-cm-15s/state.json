@@ -1,17 +1,17 @@
 {
   "rules": {
-    "evidence": "利用者発言 2026-12-05「おｋ」— 直前の提示（全25サイト＋30エフェクト版の規則と絵コンテ、両方の承認として記録すると明示）への回答",
+    "evidence": "利用者発言 2026-12-05「いいけど、.を勝手につけたところ消しとけ」— 30秒試写版への承認（条件のピリオド削除を反映済みの規則・絵コンテ）",
     "hashes": {
-      "brief.json": "8499b55453ef6e6b84f23f50b80f9c101305e362c985d9dde8f7cdeabc659ff4",
-      "motion-rules.md": "8795ae93143de352e116f01ad6f2df440902d10b95fc54059d6ea3aa56ade4ef"
+      "brief.json": "8b3296116abcf7c24cd2845724d6cb4d21266cbb73e9d449eeece7e1658cbc1b",
+      "motion-rules.md": "7146df12cc049d4631a42d7abeb53410860bb92ccb4a2660f07e05261136dce8"
     }
   },
   "storyboard": {
-    "evidence": "利用者発言 2026-12-05「おｋ」— 直前の提示（全25サイト＋30エフェクト版の規則と絵コンテ、両方の承認として記録すると明示）への回答",
+    "evidence": "利用者発言 2026-12-05「いいけど、.を勝手につけたところ消しとけ」— 30秒試写版への承認（条件のピリオド削除を反映済みの規則・絵コンテ）",
     "hashes": {
-      "brief.json": "8499b55453ef6e6b84f23f50b80f9c101305e362c985d9dde8f7cdeabc659ff4",
-      "motion-rules.md": "8795ae93143de352e116f01ad6f2df440902d10b95fc54059d6ea3aa56ade4ef",
-      "storyboard.md": "9eae20bdc8516a06fe6e44adfe6877010e6464a8ccd296b34a3c85e7d07e9128"
+      "brief.json": "8b3296116abcf7c24cd2845724d6cb4d21266cbb73e9d449eeece7e1658cbc1b",
+      "motion-rules.md": "7146df12cc049d4631a42d7abeb53410860bb92ccb4a2660f07e05261136dce8",
+      "storyboard.md": "095c7fad1015f3a006100beb17c8050b74a88b125cd5e13350154f16f6ab215e"
     }
   }
 }

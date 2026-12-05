@@ -136,7 +136,7 @@ def build_cursor(d, t, box):
     ripple(d, 700, 1060, t, 12)
     ripple(d, x0 + 250 * s, y0 + 580 * s, t, 112)
 
-STEP_WORDS = [(60, 'WIRE'), (75, 'LAYOUT'), (90, 'IMAGE'), (105, 'CLICK'), (120, 'COLOR'), (135, 'LIVE.')]
+STEP_WORDS = [(60, 'WIRE'), (75, 'LAYOUT'), (90, 'IMAGE'), (105, 'CLICK'), (120, 'COLOR'), (135, 'LIVE')]
 
 def scene_build(img, d, t):
     grid_bg(d, t)
@@ -175,7 +175,7 @@ def scene_build(img, d, t):
         start = [f for (f, w) in STEP_WORDS if t >= f][-1]
         dx = -1300 * whip
         u = expo_out(prog(t, start, 7))
-        col = LIME if cur == 'LIVE.' else CREAM
+        col = LIME if cur == 'LIVE' else CREAM
         d.text((W / 2 + dx, 480 + lerp(50, 0, u)), cur, font=font(170, 'Black'), fill=col, anchor='ms')
         d.text((90 + dx, 310), f'{STEP_WORDS.index((start, cur)) + 1:02d}/06', font=font(40, 'Medium'), fill=GRAY, anchor='ls')
 
@@ -257,10 +257,10 @@ def scene_montage(img, d, t):
     d.text((150, 310), f'/ {NS}', font=font(44, 'Medium'), fill=GRAY, anchor='ls')
     if t < 270:
         slam_word(d, t, 90, 450, 'ANY', 140, CREAM)
-        slam_word(d, t, 98, 580, 'STYLE.', 140, LIME)
+        slam_word(d, t, 98, 580, 'STYLE', 140, LIME)
     else:
         slam_word(d, t, 270, 450, 'ANY', 140, CREAM)
-        slam_word(d, t, 278, 580, 'MOOD.', 140, LIME)
+        slam_word(d, t, 278, 580, 'MOOD', 140, LIME)
 
 def scene_effects(img, d, t):
     grid_bg(d, t)
@@ -279,7 +279,7 @@ def scene_effects(img, d, t):
         k = int((t // 2 + n) % 10)
         img.paste(fx(cid, k, w, h), (round(cx - w / 2), round(cy - h / 2)), rounded_mask(w, h, 12))
     slam_word(d, t, S3_END, 390, '+30', 170, LIME)
-    slam_word(d, t, S3_END + 15, 500, 'EFFECTS.', 120, CREAM)
+    slam_word(d, t, S3_END + 15, 500, 'EFFECTS', 120, CREAM)
 
 def scene_finale(img, d, t):
     if BLACK_AT <= t < LOGO_AT: return
@@ -296,15 +296,13 @@ def scene_finale(img, d, t):
         ov = Image.new('L', (W, H), 0); ImageDraw.Draw(ov).rectangle((0, 760, W, 1160), fill=210)
         img.paste(BLACK, (0, 0, W, H), ov)
         slam_word(d, t, S4_END, 900, 'DESIGN THAT', 120, CREAM)
-        slam_word(d, t, S4_END + 8, 1080, 'MOVES.', 190, LIME)
+        slam_word(d, t, S4_END + 8, 1080, 'MOVES', 190, LIME)
         return
     u = expo_out(prog(t, LOGO_AT, 8))
     sc = lerp(1.15, 1.0, u)
     f = font(round(300 * sc), 'Black')
-    d.text((W / 2 - 20, 980), 'Vern', font=f, fill=CREAM, anchor='ms')
-    bb = d.textbbox((W / 2 - 20, 980), 'Vern', font=f, anchor='ms')
-    r = 26 * sc
-    d.ellipse((bb[2] + 14, 980 - 2 * r, bb[2] + 14 + 2 * r, 980), fill=LIME)
+    d.text((W / 2, 980), 'Vern', font=f, fill=CREAM, anchor='ms')
+    # (logo period removed per user request)
     if t >= LOGO_AT + 6:
         uu = expo_out(prog(t, LOGO_AT + 6, 8))
         d.text((W / 2, 1080 + lerp(30, 0, uu)), 'design studio', font=font(64, 'Medium'), fill=mix(BLACK, CREAM, uu), anchor='ms')
@@ -384,7 +382,7 @@ def scene_hook(img, d, t):
     else:
         cur = [w for (f, w) in STEP_WORDS if tb >= f][-1]
         start = build_time_inv([f for (f, w) in STEP_WORDS if tb >= f][-1])
-        char_slam(img, d, t, start, 480, cur, 170, LIME if cur == 'LIVE.' else CREAM)
+        char_slam(img, d, t, start, 480, cur, 170, LIME if cur == 'LIVE' else CREAM)
         d.text((90, 310), f'{STEP_WORDS.index([x for x in STEP_WORDS if x[1] == cur][0]) + 1:02d}/06', font=font(40, 'Medium'), fill=GRAY, anchor='ls')
 
 def build_time_inv(tb):
@@ -432,7 +430,7 @@ def scene_fx(img, d, t):
     band = Image.new('L', (W, H), 0); ImageDraw.Draw(band).rectangle((0, 230, W, 600), fill=170)
     img.paste(BLACK, (0, 0, W, H), band.filter(ImageFilter.GaussianBlur(40))); d = ImageDraw.Draw(img)
     char_slam(img, d, t, S3_END, 420, '+30', 220, LIME)
-    char_slam(img, d, t, S3_END + 8, 545, 'EFFECTS.', 120, CREAM)
+    char_slam(img, d, t, S3_END + 8, 545, 'EFFECTS', 120, CREAM)
 
 import fxlib
 FX_SITES = ['mindmarket', 'ever', 'nagi-nail-tokyo', 'telescope', 'aoi-beauty-atelier', 'carter-ogunsola', 'sui-nail-atelier',
@@ -453,7 +451,7 @@ def scene_fx2(img, d, t):
     bd.rectangle((0, 200, W, 720), fill=190)
     img.paste(BLACK, (0, 0, W, H), band.filter(ImageFilter.GaussianBlur(45))); d = ImageDraw.Draw(img)
     char_slam(img, d, t, S3_END, 450, 'ANY', 150, CREAM)
-    char_slam(img, d, t, S3_END + 6, 600, 'EFFECT.', 150, LIME)
+    char_slam(img, d, t, S3_END + 6, 600, 'EFFECT', 150, LIME)
     st = S3_END + idx * FX_LEN
     uu = expo_out(prog(t, st, 6))
     d.text((90, 700), f'{idx + 1:02d}', font=font(48, 'Bold'), fill=LIME, anchor='ls')
@@ -556,7 +554,7 @@ def video(name='final.mp4'):
     subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-i', str(raw), '-af',
                     f'lowpass=f=15000,volume={gain:.2f}dB,aresample=192000,alimiter=limit=0.68:attack=1:release=40:level=false,aresample=48000', '-ar', '48000', str(wav)], check=True)
     cmd = ['ffmpeg', '-nostdin', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', 'pipe:0',
-           '-i', str(wav), '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p',
+           '-i', str(wav), '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'slow', '-crf', '19', '-pix_fmt', 'yuv420p',
            '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-t', str(N / FPS), '-movflags', '+faststart', str(out / name)]
     with subprocess.Popen(cmd, stdin=subprocess.PIPE) as p:
         for f in range(N):
