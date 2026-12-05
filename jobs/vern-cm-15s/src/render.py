@@ -7,7 +7,8 @@ import math, subprocess, sys, wave
 from functools import lru_cache
 from pathlib import Path
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from PIL import Image, ImageDraw, ImageFont, ImageOps, ImageFilter
 
 JOB = Path(__file__).resolve().parent.parent
 W, H, FPS, N = 1080, 1920, 30, 450
@@ -311,13 +312,147 @@ def scene_finale(img, d, t):
         d.rounded_rectangle((W / 2 - w2, 1170, W / 2 + w2, 1290), radius=60, fill=LIME)
         if uu > .7: d.text((W / 2, 1252), 'DM for a quote', font=font(62, 'Bold'), fill=BLACK, anchor='ms')
 
+# ---------------------------------------------------------------- v3: VFX hook and effects carousel
+import vfx
+FXSEQ = JOB / 'assets' / 'fxseq'
+FXSEQ_IDS = ['c25', 'c16', 'c01', 'c17', 'c21', 'c28']
+
+@lru_cache(None)
+def fxseq(cid, k, w, h):
+    im = Image.open(FXSEQ / cid / f'{k % 60:03d}.jpg').convert('RGB')
+    im = ImageOps.autocontrast(im, cutoff=0.5)
+    return im.resize((w, h), Image.LANCZOS)
+
+def char_slam(img, d, t, start, y, s, size, fill, exit_at=None):
+    """Per-character slam: each glyph drops from scale 1.9 with 1f stagger."""
+    if t < start: return
+    f = font(size, 'Black')
+    total = d.textlength(s, font=f); x = W / 2 - total / 2
+    oy_exit = 0
+    if exit_at is not None and t >= exit_at:
+        e = expo_in(prog(t, exit_at, 6)); oy_exit = -300 * e
+        if e > 0.999: return
+    for i, ch in enumerate(s):
+        cw = d.textlength(ch, font=f)
+        u = expo_out(prog(t, start + i, 6))
+        if u <= 0: x += cw; continue
+        sc = lerp(1.9, 1.0, u)
+        fs = max(8, round(size * sc))
+        col = mix(BLACK, fill, min(1, u * 1.6))
+        d.text((x + cw / 2, y + oy_exit + lerp(-40, 0, u)), ch, font=font(fs, 'Black'), fill=col, anchor='ms')
+        x += cw
+
+def scene_hook(img, d, t):
+    img.paste(vfx.glow_bg(t), (0, 0)); d = ImageDraw.Draw(img)
+    grid_bg(d, t, col=(30, 30, 34))
+    tb = build_time(t)
+    # flat card content
+    card = Image.new('RGB', (CW, CH), BLACK); cd = ImageDraw.Draw(card)
+    box = (0, 0, CW - 1, CH - 1)
+    if tb >= 60: build_card(card, cd, tb, box)
+    else:
+        cd.rounded_rectangle(box, radius=36, outline=CREAM, width=5)
+        for (cx, cy) in ((0, 0), (CW - 1, 0), (0, CH - 1), (CW - 1, CH - 1)): cd.rectangle((cx - 9, cy - 9, cx + 9, cy + 9), fill=LIME)
+    if tb >= 135:  # real site wipes in
+        u = expo_out(prog(tb, 135, 9)); shot = fit_cover('nagi-nail-tokyo', CW, CH)
+        yl = round(lerp(CH, 0, u)); card.paste(shot.crop((0, yl, CW, CH)), (0, yl))
+        if u < 1: cd.line((0, yl, CW, yl), fill=LIME, width=8)
+        cd.rounded_rectangle(box, radius=36, outline=CREAM, width=4)
+    # 3D motion: fly in from depth, swing, then push through the camera
+    a = expo_out(prog(t, 3, 16))
+    z = lerp(3200, 0, a) - 1400 * expo_in(prog(t, 82, 8))
+    ry = lerp(1.15, 0.32, a) + lerp(0, -0.52, expo_out(prog(t, 45, 30)))
+    rx = lerp(0.35, 0.08, a)
+    bob = math.sin(t / 9) * 10
+    if t >= 3:
+        q = vfx.card_quad(CW, CH, 0, 120 + bob, z, ry, rx)
+        vfx.paste_quad(img, card, q)
+        xs = [p[0] for p in q]; ys = [p[1] for p in q]
+        cbox = (min(xs), min(ys), max(xs), max(ys))
+        for s in (45, 60, 75): vfx.sweep(img, t, s, cbox, dur=9)
+        d = ImageDraw.Draw(img)
+        bx, by = q[0][0] + (q[1][0] - q[0][0]) * 0.33, q[0][1] + (q[3][1] - q[0][1]) * 0.66
+        vfx.burst(d, t, 3, W / 2, 1080, seed=7, n=34, speed=700)
+        vfx.burst(d, t, 71, bx, by, seed=9, n=26, speed=420)
+        if 52 <= t < 74: cursor(d, lerp(bx + 220, bx, expo_out(prog(t, 52, 8))), lerp(by + 260, by, expo_out(prog(t, 52, 8))), 1.3)
+    vfx.streaks(d, t, 80, seed=3, n=60, dur=10)
+    # type
+    if t < 45:
+        char_slam(img, d, t, 9, 400, 'NEED A', 150, CREAM, exit_at=40)
+        char_slam(img, d, t, 20, 550, 'WEBSITE?', 150, LIME, exit_at=40)
+    else:
+        cur = [w for (f, w) in STEP_WORDS if tb >= f][-1]
+        start = build_time_inv([f for (f, w) in STEP_WORDS if tb >= f][-1])
+        char_slam(img, d, t, start, 480, cur, 170, LIME if cur == 'LIVE.' else CREAM)
+        d.text((90, 310), f'{STEP_WORDS.index([x for x in STEP_WORDS if x[1] == cur][0]) + 1:02d}/06', font=font(40, 'Medium'), fill=GRAY, anchor='ls')
+
+def build_time_inv(tb):
+    return tb * 45 / 60 if tb < 60 else 45 + (tb - 60) / 2
+
+def scene_fx(img, d, t):
+    img.paste(vfx.glow_bg(t, c1=(150, 80, 255), c2=(198, 255, 61), k1=0.35, k2=0.18), (0, 0)); d = ImageDraw.Draw(img)
+    lt = t - S3_END
+    # outer ring: 30 small effect tiles drifting behind (shows quantity)
+    spin = lt * 0.012
+    fly = expo_in(prog(t, 332, 26))
+    cam = -2600 * fly
+    items = []
+    for n, cid in enumerate(FX_IDS):
+        th = spin + n * 2 * math.pi / 30
+        x, z = math.sin(th) * 1100, math.cos(th) * 600 + 1700
+        y = -330 + ((n * 7) % 5 - 2) * 120
+        items.append((z, 'small', n, cid, x, y, th))
+    # inner carousel: 6 big live effect cards, steps 60deg on each beat with expo ease
+    steps = sum(expo_out(prog(t, S3_END + 4 + 15 * b, 9)) for b in range(5))
+    base = steps * (2 * math.pi / 6) + lt * 0.01
+    for j, cid in enumerate(FXSEQ_IDS):
+        th = base + j * 2 * math.pi / 6
+        x, z = math.sin(th) * 560, -math.cos(th) * 560 + 520
+        items.append((z, 'big', j, cid, x, 0, th))
+    appear = expo_out(prog(t, S3_END, 10))
+    for z, kind, n, cid, x, y, th in sorted(items, key=lambda it: -it[0]):
+        zc = z + cam + lerp(2000, 0, appear)
+        if zc < -1250: continue
+        if kind == 'small':
+            w, h = 200, 166
+            im = fx(cid, int((t // 2 + n) % 10), w, h)
+            q = vfx.card_quad(w, h, x, y, zc, th, 0.0, cy=1100)
+            vfx.paste_quad(img, im, q, shade=0.55)
+        else:
+            w, h = 520, 503
+            im = fxseq(cid, int(lt * 1.5 + n * 7), w, h)
+            q = vfx.card_quad(w, h, x, 60, zc, th * 0.85, 0.05, cy=1100)
+            depth = (z - (-40)) / 1120
+            vfx.paste_quad(img, im, q, shade=lerp(1.15, 0.45, clamp(depth)))
+            d = ImageDraw.Draw(img)
+            d.line(q + [q[0]], fill=LIME if depth < 0.2 else (60, 60, 70), width=3)
+    d = ImageDraw.Draw(img)
+    vfx.streaks(d, t, 340, seed=11, n=70, dur=18)
+    band = Image.new('L', (W, H), 0); ImageDraw.Draw(band).rectangle((0, 230, W, 600), fill=170)
+    img.paste(BLACK, (0, 0, W, H), band.filter(ImageFilter.GaussianBlur(40))); d = ImageDraw.Draw(img)
+    char_slam(img, d, t, S3_END, 420, '+30', 220, LIME)
+    char_slam(img, d, t, S3_END + 8, 545, 'EFFECTS.', 120, CREAM)
+
 def frame(t):
     img = Image.new('RGB', (W, H), BLACK); d = ImageDraw.Draw(img)
-    if t < S2_END: scene_build2(img, d, t)
+    if t < S2_END: scene_hook(img, d, t)
     elif t < S3_END: scene_montage(img, d, t)
-    elif t < S4_END: scene_effects(img, d, t)
+    elif t < S4_END: scene_fx(img, d, t)
     else: scene_finale(img, d, t)
-    return img
+    return post(img, t)
+
+HITS = (0, S2_END, S3_END, S4_END, LOGO_AT)
+def post(img, t):
+    if t < S2_END or S3_END <= t < S4_END:
+        img = vfx.bloom(img, 0.5, threshold=205)
+    hit = max((1 - (t - h) / 5) for h in HITS if 0 <= t - h < 5) if any(0 <= t - h < 5 for h in HITS) else 0
+    if hit > 0: img = vfx.rgb_split(img, 14 * hit)
+    # white/lime flash on section hits
+    for h, col in ((0, LIME), (S3_END, (255, 255, 255)), (S4_END, (255, 255, 255))):
+        if 0 <= t - h < 3:
+            a = int(200 * (1 - (t - h) / 3))
+            img.paste(col, (0, 0, W, H), Image.new('L', (W, H), a))
+    return vfx.grain(img, t, 6)
 
 def frame_blur(f, sub=3):
     """Average sub-frame samples within the frame interval (shutter 0.5) for motion blur."""
@@ -383,7 +518,7 @@ def proof(frames=(15, 40, 70, 86, 120, 200, 250, 300, 340, 375, 420)):
         sheet.paste(th, (x, y)); d.text((x, y + 485), f'{f}f  {f / FPS:.2f}s', font=font(24, 'Medium'), fill=CREAM)
     sheet.save(out / 'contact.png')
 
-def video():
+def video(name='final.mp4'):
     out = JOB / 'output'; out.mkdir(exist_ok=True)
     raw = out / 'audio_raw.wav'; write_wav(raw, audio())
     wav = out / 'audio.wav'
@@ -396,7 +531,7 @@ def video():
                     f'lowpass=f=15000,volume={gain:.2f}dB,aresample=192000,alimiter=limit=0.68:attack=1:release=40:level=false,aresample=48000', '-ar', '48000', str(wav)], check=True)
     cmd = ['ffmpeg', '-nostdin', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', 'pipe:0',
            '-i', str(wav), '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p',
-           '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-t', str(N / FPS), '-movflags', '+faststart', str(out / 'final.mp4')]
+           '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-t', str(N / FPS), '-movflags', '+faststart', str(out / name)]
     with subprocess.Popen(cmd, stdin=subprocess.PIPE) as p:
         for f in range(N):
             p.stdin.write(frame_blur(f).tobytes())
@@ -404,4 +539,6 @@ def video():
         if p.wait(): raise RuntimeError('ffmpeg failed')
 
 if __name__ == '__main__':
-    {'proof': proof, 'video': video}[sys.argv[1] if len(sys.argv) > 1 else 'proof']()
+    cmd = sys.argv[1] if len(sys.argv) > 1 else 'proof'
+    if cmd == 'preview': video('preview.mp4')
+    else: {'proof': proof, 'video': video}[cmd]()
