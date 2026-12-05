@@ -263,7 +263,7 @@ def scene_montage(img, d, t):
     beat_punch = 1 - expo_out(prog((t - CUTS[0]) % 15, 0, 6))
     z -= 60 * beat_punch
     im = phone_clip(site, k)
-    q = vfx.card_quad(PW * 0.98, PH * 0.98, x, 120, z, ry, rx)
+    q = vfx.card_quad(PW * 0.92, PH * 0.92, x, 200, z, ry, rx)
     vfx.paste_quad(img, im, q)
     d = ImageDraw.Draw(img)
     d.line(q + [q[0]], fill=LIME if style == 0 else (240, 240, 240), width=4)
@@ -550,7 +550,7 @@ def audio():
     riser = (np.sin(2 * np.pi * np.cumsum(fhz) / SR) * 0.4 + 0.3 * rng.standard_normal(len(rt))) * (rt / rt[-1]) ** 2
     add(riser, BLACK_AT - 45, .5)
     add(impact, LOGO_AT, 1.0); add(click, LOGO_AT + 15, .5)
-    for fr in range(LOGO_AT + 30, N, 15):
+    for fr in range(LOGO_AT + 15, N, 15):
         add(kick, fr, .55); add(hat, fr + 7.5, .2)
         add(bass(55.0), fr + 7.5, .25)
     out[at(BLACK_AT):at(LOGO_AT)] = 0.0          # true silent beat
