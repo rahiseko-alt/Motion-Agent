@@ -1,0 +1,50 @@
+{
+  "video_sha256": "",
+  "items": {
+    "story": {
+      "status": "unmeasured",
+      "method": "",
+      "evidence": ""
+    },
+    "exact_copy": {
+      "status": "unmeasured",
+      "method": "",
+      "evidence": ""
+    },
+    "safe_area": {
+      "status": "unmeasured",
+      "method": "",
+      "evidence": ""
+    },
+    "contrast": {
+      "status": "unmeasured",
+      "method": "",
+      "evidence": ""
+    },
+    "motion": {
+      "status": "unmeasured",
+      "method": "",
+      "evidence": ""
+    },
+    "style_match": {
+      "status": "unmeasured",
+      "method": "",
+      "evidence": ""
+    },
+    "audio_sync": {
+      "status": "unmeasured",
+      "method": "",
+      "evidence": ""
+    },
+    "rights": {
+      "status": "unmeasured",
+      "method": "",
+      "evidence": ""
+    },
+    "independent_review": {
+      "status": "unmeasured",
+      "method": "",
+      "evidence": ""
+    }
+  }
+}

@@ -1,4 +1,23 @@
-# Matt2
+# Motion-Agent
+
+Claude Code 上で動く映像制作エージェント（Motion Agent v0.1）の置き場所です。
+「Motion Agent を起動。〇〇の動画を制作して」と話しかけると、参考分析→動きの規則→絵コンテ→制作→審査→納品の順に進みます。
+進め方は `AGENTS.md`「Motion Agent（映像制作）」と `docs/WORKFLOW.md`、道具の一覧は `config/engines.json` にあります。
+
+```
+python tools/motion.py doctor            # 動作環境の確認
+python tools/motion.py init <案件ID>      # 案件を作る（jobs/<案件ID>/）
+python tools/motion.py status <案件ID>    # 承認の状態
+python tools/motion.py qa <案件ID>        # 書き出した動画の機械検査
+python tools/motion.py deliver <案件ID>   # 納品ゲート
+python examples/test_pipeline.py         # 自己試験
+```
+
+---
+
+以下は、この置き場所の元になった開発テンプレートの説明です。
+
+## 元テンプレート（Matt2）
 
 Claude Code で開発を進めるための**テンプレート**です。ここから複製して、新しいプロジェクトを始めます。
 製品のコードは入っていません。入っているのは「進め方の仕組み」だけです。

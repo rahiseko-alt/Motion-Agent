@@ -1,0 +1,54 @@
+{
+  "purpose": "Vern design studio（Webデザイン制作サービス）の宣伝CM。Instagram リール / TikTok 向け縦型。ハイセンス・スピード感・拡散されやすい作り",
+  "audience": "SNS で店舗・事業の集客をしたい個人事業主・小規模事業者（日本）",
+  "reference": null,
+  "duration": 15,
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "brand": {
+    "logo": null,
+    "name": "Vern design studio",
+    "colors": [
+      "#0B0B0C",
+      "#F2F0EB",
+      "#C6FF3D"
+    ],
+    "fonts": [
+      "Inter / Inter Display (SIL OFL 1.1, システム導入済み)"
+    ]
+  },
+  "exact_copy": [
+    "Vern design studio"
+  ],
+  "visual_elements": [
+    "完全オリジナルの抽象的なWeb画面（ワイヤー枠・ボタン・カーソル・グリッド）",
+    "キネティックタイポグラフィ",
+    "既存サイト・他社素材は使用しない"
+  ],
+  "animation_type": "2D モーショングラフィックス（拍に同期した高速カット）",
+  "words_per_scene": "1画面 最大4語",
+  "audio": {
+    "mode": "generated",
+    "bgm": "ローカル合成のビート 120BPM（numpy で生成、外部素材なし）",
+    "sfx": [
+      "whoosh",
+      "click",
+      "impact",
+      "riser"
+    ],
+    "voice": null,
+    "target_lufs": -14
+  },
+  "banned": [
+    "unmotivated linear easing",
+    "all elements appear together",
+    "generic fade for every element"
+  ],
+  "engine": "python",
+  "output_formats": [
+    "mp4"
+  ],
+  "reference_rights": "参考動画なし。全素材を本案件で新規制作",
+  "notes": "利用者回答(2026-12-05): 素材=完全オリジナル / 名称=Vern design studio / 尺=15秒 / 音=自作の効果音+ビート。CTA文言は未指定のため【仮】で提案中。日本語書体は環境に無く、英語コピーで提案中。"
+}

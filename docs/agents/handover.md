@@ -7,6 +7,25 @@
 - 追記したら `sh .claude/hooks/handover-trim.sh` を実行して件数を整える。
 
 ---
+## 2026-12-05 Motion Agent を取り込み、Vern design studio の縦型CMに着手
+
+**決めたこと**
+
+- Motion Agent v0.1 をこの置き場所に一本化した（AGENTS.md に「Motion Agent（映像制作）」節を追加）。映像の依頼はその承認の段取りで進める
+- 案件 `jobs/vern-cm-15s`: Vern design studio の宣伝CM、縦型15秒、完全オリジナル素材（他社サイト画面は使わない）、音は自作のビートと効果音
+- 道具は Python+FFmpeg（追加導入なし）
+
+**次にやること**
+
+- 利用者に `motion-rules.md`（動きの規則）の承認と、`proposals.md` の3案から1案の選定をもらう
+- 選ばれた案で `storyboard.md` と試し画像 `proof/` を作り、絵コンテの承認をもらう
+- 承認後に制作→機械検査→別の目での審査→納品
+
+**未解決の問題**
+
+- 最後に出す呼びかけ（アカウント名・URL 等）が未定
+- 日本語書体が環境に無く、英語の文言で提案中
+
 
 ## 2026-12-05 テンプレートから作成
 

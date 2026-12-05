@@ -1,0 +1,11 @@
+{
+  "checks": {
+    "resolution": true,
+    "average_fps": true,
+    "frame_count": true,
+    "duration": true,
+    "audio_presence": true
+  },
+  "mechanical_pass": true
+}
+PASS: render, 90-frame extraction, contact sheet, mechanical QA, delivery rejection, approval invalidation
