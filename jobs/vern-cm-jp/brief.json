@@ -16,7 +16,7 @@
     ],
     "fonts": [
       "Inter / Inter Display (SIL OFL 1.1)",
-      "日本語: IPAゴシック（導入済み）。太字の Noto Sans JP 追加は利用者承認待ち"
+      "日本語: Noto Sans CJK JP Bold/Regular（SIL OFL 1.1、Ubuntu パッケージ fonts-noto-cjk 1:20230817、利用者承認「ついか」2026-12-05）"
     ]
   },
   "exact_copy": [

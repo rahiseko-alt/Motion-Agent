@@ -22,7 +22,7 @@
 
 ## 見た目
 - 配色: 黒 #0B0B0C / 生成り #F2F0EB / 差し色 ライム #C6FF3D（画面の10%以下、強調語と DM ボタンのみ）。
-- 書体: 日本語 IPAゴシック（太さは縁取りで調整）。英字ロゴ Inter Display Bold。
+- 書体: 日本語 Noto Sans CJK JP Bold（見出し）/ Regular（補足）。英字ロゴ Inter Display Black/Bold。
 - セーフエリア: 文字と要点は x 80〜1000、y 260〜1460。
 
 ## 音

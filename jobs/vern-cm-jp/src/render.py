@@ -17,7 +17,8 @@ W, H, FPS, N = 1080, 1920, 30, 900
 BEAT = 15
 BLACK, CREAM, LIME = (11, 11, 12), (242, 240, 235), (198, 255, 61)
 INTER = Path('/usr/share/fonts/opentype/inter')
-JP = '/usr/share/fonts/opentype/ipafont-gothic/ipagp.ttf'
+JP = '/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc'   # Noto Sans CJK JP Bold (index 0)
+JP_REG = '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc'
 
 # ---------------------------------------------------------------- timeline (frames)
 S1, S2, S3, S4, S5 = 0, 90, 180, 600, 750
@@ -46,7 +47,7 @@ def inter(size, weight='Bold'):
     return ImageFont.truetype(str(INTER / name), size)
 
 @lru_cache(None)
-def jfont(size): return ImageFont.truetype(JP, size)
+def jfont(size, bold=True): return ImageFont.truetype(JP if bold else JP_REG, size, index=0)
 
 def clamp(x, a=0.0, b=1.0): return max(a, min(b, x))
 def expo_out(u):
@@ -65,7 +66,7 @@ def jtext(img, t, start, y, parts, size, exit_at=None, x=W / 2, bold=True, rise=
         e = expo_in(prog(t, exit_at, 6))
         if e >= 0.999: return
         oy -= size * 1.2 * e
-    f = jfont(size); sw = max(1, round(size * 0.045)) if bold else 0
+    f = jfont(size, bold); sw = round(size * 0.022) if bold else 0
     widths = [f.getlength(s) + 2 * sw for s, _ in parts]
     tw = sum(widths); h = int(size * 1.4)
     layer = Image.new('RGBA', (int(tw) + 8, h), (0, 0, 0, 0)); d = ImageDraw.Draw(layer)
