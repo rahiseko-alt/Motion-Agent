@@ -125,7 +125,7 @@ def build_cursor(d, t, box):
     x0, y0, x1, y1 = box; s = (x1 - x0) / CW
     if t < 12:
         u = expo_out(prog(t, 0, 10))
-        cursor(d, lerp(1150, 700, u), lerp(1750, 1060, u))
+        cursor(d, lerp(960, 700, u), lerp(1500, 1060, u))
     elif t < 60:
         cursor(d, 700, 1060)
     elif 96 <= t < 125:
@@ -167,16 +167,16 @@ def scene_build(img, d, t):
         build_cursor(d, t, card_box())
     # top words
     if t < 60:
-        slam_word(d, t, 15, 330, 'NEED A', 150, CREAM, exit_at=53)
-        slam_word(d, t, 30, 480, 'WEBSITE?', 150, LIME, exit_at=53)
+        slam_word(d, t, 15, 380, 'NEED A', 150, CREAM, exit_at=53)
+        slam_word(d, t, 30, 530, 'WEBSITE?', 150, LIME, exit_at=53)
     else:
         cur = [w for (f, w) in STEP_WORDS if t >= f][-1]
         start = [f for (f, w) in STEP_WORDS if t >= f][-1]
         dx = -1300 * whip
         u = expo_out(prog(t, start, 7))
         col = LIME if cur == 'LIVE.' else CREAM
-        d.text((W / 2 + dx, 440 + lerp(50, 0, u)), cur, font=font(170, 'Black'), fill=col, anchor='ms')
-        d.text((90 + dx, 250), f'{STEP_WORDS.index((start, cur)) + 1:02d}/06', font=font(40, 'Medium'), fill=GRAY, anchor='ls')
+        d.text((W / 2 + dx, 480 + lerp(50, 0, u)), cur, font=font(170, 'Black'), fill=col, anchor='ms')
+        d.text((90 + dx, 310), f'{STEP_WORDS.index((start, cur)) + 1:02d}/06', font=font(40, 'Medium'), fill=GRAY, anchor='ls')
 
 
 # ---------------------------------------------------------------- captured footage (assets/clips, assets/fx; see src/prep.py)
@@ -237,7 +237,7 @@ def scene_montage(img, d, t):
     lt = t - CUTS[i]
     k = min(7, int(lt))
     style = i % 4
-    cx, cy, sc = CX, 1110, 0.86
+    cx, cy, sc = CX, 1140, 0.8
     if style == 1:   # whip in from right
         cx += 700 * (1 - expo_out(lt / 4))
     elif style == 2: # punch zoom
@@ -246,32 +246,32 @@ def scene_montage(img, d, t):
         cx -= 700 * (1 - expo_out(lt / 4))
     if style in (1, 3) and lt < 4 and i > 0:  # previous clip leaves the other way
         px = CX - (700 if style == 1 else -700) * expo_in(lt / 4)
-        phone_frame(img, d, clip(ORDER[i - 1], 7), px, cy, 0.86)
+        phone_frame(img, d, clip(ORDER[i - 1], 7), px, cy, 0.8)
     box = phone_frame(img, d, clip(ORDER[i], k), cx, cy, sc)
     if style == 0 and lt < 3:  # lime scan line on hard cut
         yl = lerp(box[3], box[1], lt / 3); d.line((box[0] - 30, yl, box[2] + 30, yl), fill=LIME, width=6)
     # header
-    d.text((90, 250), f'{i + 1:02d}', font=font(44, 'Bold'), fill=LIME, anchor='ls')
-    d.text((150, 250), f'/ {NS}', font=font(44, 'Medium'), fill=GRAY, anchor='ls')
+    d.text((90, 310), f'{i + 1:02d}', font=font(44, 'Bold'), fill=LIME, anchor='ls')
+    d.text((150, 310), f'/ {NS}', font=font(44, 'Medium'), fill=GRAY, anchor='ls')
     if t < 180:
-        slam_word(d, t, 90, 380, 'ANY', 140, CREAM)
-        slam_word(d, t, 98, 520, 'STYLE.', 140, LIME)
+        slam_word(d, t, 90, 450, 'ANY', 140, CREAM)
+        slam_word(d, t, 98, 580, 'STYLE.', 140, LIME)
     else:
-        slam_word(d, t, 180, 380, 'ANY', 140, CREAM)
-        slam_word(d, t, 188, 520, 'MOOD.', 140, LIME)
+        slam_word(d, t, 180, 450, 'ANY', 140, CREAM)
+        slam_word(d, t, 188, 580, 'MOOD.', 140, LIME)
 
 def scene_effects(img, d, t):
     grid_bg(d, t)
-    zoom = 1 + 0.05 * expo_out(prog(t, 330, 8)) + 0.05 * expo_out(prog(t, 345, 8))
-    cols, rows, tw, th, gap = 5, 6, 180, 150, 10
+    zoom = 1 + 0.05 * expo_out(prog(t, 330, 8)) + 0.04 * expo_out(prog(t, 345, 8))
+    cols, rows, tw, th, gap = 5, 6, 180, 170, 10
     gw, gh = cols * tw + (cols - 1) * gap, rows * th + (rows - 1) * gap
-    ox, oy = (W - gw) / 2, 560
+    ox, oy = (W - gw) / 2, 580
     for n, cid in enumerate(FX_IDS):
         u = expo_out(prog(t, S3_END + n, 6))
         if u <= 0: continue
         c, r = n % cols, n // cols
         cx = ox + c * (tw + gap) + tw / 2; cy = oy + r * (th + gap) + th / 2
-        cx = W / 2 + (cx - W / 2) * zoom; cy = 1040 + (cy - 1040) * zoom
+        cx = W / 2 + (cx - W / 2) * zoom; cy = 1180 + (cy - 1180) * zoom
         s = lerp(0.4, 1.0, u) * zoom
         w, h = max(2, round(tw * s)), max(2, round(th * s))
         k = int((t // 2 + n) % 10)
@@ -307,9 +307,9 @@ def scene_finale(img, d, t):
         uu = expo_out(prog(t, 411, 8))
         d.text((W / 2, 1080 + lerp(30, 0, uu)), 'design studio', font=font(64, 'Medium'), fill=mix(BLACK, CREAM, uu), anchor='ms')
     if t >= 420:
-        uu = expo_out(prog(t, 420, 8)); w2 = 220 * uu
-        d.rounded_rectangle((W / 2 - w2, 1180, W / 2 + w2, 1270), radius=45, fill=LIME)
-        if uu > .7: d.text((W / 2, 1240), 'DM for a quote', font=font(44, 'Bold'), fill=BLACK, anchor='ms')
+        uu = expo_out(prog(t, 420, 8)); w2 = 300 * uu
+        d.rounded_rectangle((W / 2 - w2, 1170, W / 2 + w2, 1290), radius=60, fill=LIME)
+        if uu > .7: d.text((W / 2, 1252), 'DM for a quote', font=font(62, 'Bold'), fill=BLACK, anchor='ms')
 
 def frame(t):
     img = Image.new('RGB', (W, H), BLACK); d = ImageDraw.Draw(img)
@@ -354,13 +354,14 @@ def audio():
         if b < 6 or b >= 19: add(hat, fr + 7.5, .25)
     for c in CUTS[:-1]: add(hat, c, .35); add(click, c, .25)               # every site cut
     for fr in (6, 52, 59, 67, 74, 79): add(click, fr, .5)                   # build clicks
-    for n in range(0, 30, 3): add(click, S3_END + n, .3)                   # effect tiles
+    for k in range(0, 30, 3): add(click, S3_END + k, .3)                   # effect tiles
     for fr in (S2_END, S3_END, S4_END): add(whoosh, fr - 4, .6)
     rt = np.arange(at(BLACK_AT) - at(345)) / SR
     fhz = 200 + 1800 * (rt / rt[-1]) ** 2
     riser = (np.sin(2 * np.pi * np.cumsum(fhz) / SR) * 0.4 + 0.3 * rng.standard_normal(len(rt))) * (rt / rt[-1]) ** 2
     add(riser, 345, .5)
     add(impact, LOGO_AT, 1.0); add(click, 420, .5)
+    out[at(BLACK_AT):at(LOGO_AT)] = 0.0          # true silent beat
     out /= max(1e-6, np.abs(out).max())
     out = np.tanh(out * 3.0) / np.tanh(3.0)   # gentle saturation to tame peaks
     return out * 0.8
