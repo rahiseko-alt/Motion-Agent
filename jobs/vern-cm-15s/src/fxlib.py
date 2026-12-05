@@ -129,7 +129,7 @@ def particles(a, u, t):
     cols = a[ys, xs].reshape(-1, 3)
     xs = xs.reshape(-1).astype(np.float32); ys = ys.reshape(-1).astype(np.float32)
     ang = rng.uniform(0, 2 * math.pi, xs.size); sp = rng.uniform(0.2, 1.0, xs.size)
-    e = 0.8 * math.sin(math.pi * min(1.0, u))   # scatter, then re-form into the site
+    e = 0.8 * math.sin(math.pi * min(1.0, u / 0.8))   # scatter, re-form by u=0.8, then hold the site
     px = xs + np.cos(ang) * sp * 900 * e + (xs - W / 2) * 0.6 * e
     py = ys + np.sin(ang) * sp * 900 * e - 300 * e
     img = Image.fromarray((a.astype(np.float32) * 0.45 * (1 - e)).astype(np.uint8)); d = ImageDraw.Draw(img)
@@ -137,7 +137,8 @@ def particles(a, u, t):
     for x, y, c in zip(px, py, cols):
         if 0 <= x < W and 0 <= y < H:
             d.rectangle((x - r, y - r, x + r, y + r), fill=tuple(int(v) for v in c))
-    return np.asarray(img)
+    w = 1 - min(1.0, e / 0.25)   # near rest the intact site shows through
+    return (np.asarray(img, np.float32) * (1 - w) + a.astype(np.float32) * w).astype(np.uint8)
 
 def crt(a, u, t):
     out = a.astype(np.float32)
