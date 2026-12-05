@@ -14,7 +14,7 @@ RIVE = JOB / 'assets' / 'captures' / 'rive'
 CLIPS = JOB / 'assets' / 'clips'
 FX = JOB / 'assets' / 'fx'
 CW, CH = 600, 1066          # phone screen
-OUT_FRAMES = 8              # one cut = up to 8 output frames
+OUT_FRAMES = 15             # one cut = up to 15 output frames
 SPEED = 2.0                 # footage plays at 2x
 
 def frame_at(frames, t0, t):

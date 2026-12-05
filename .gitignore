@@ -10,3 +10,4 @@ jobs/*/assets/captures/rive/
 jobs/*/output/audio_raw.wav
 jobs/*/output/preview.mp4
 jobs/*/assets/captures/rive-seq/
+jobs/*/output/preview_small.mp4

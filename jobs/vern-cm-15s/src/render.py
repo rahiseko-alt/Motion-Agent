@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from PIL import Image, ImageDraw, ImageFont, ImageOps, ImageFilter
 
 JOB = Path(__file__).resolve().parent.parent
-W, H, FPS, N = 1080, 1920, 30, 450
+W, H, FPS, N = 1080, 1920, 30, 900
 BEAT = 15
 BLACK, CREAM, LIME = (11, 11, 12), (242, 240, 235), (198, 255, 61)
 GRAY = (70, 70, 74)
@@ -222,8 +222,9 @@ def phone_frame(img, d, im, cx, cy, scale=1.0):
     return (x0, y0, x0 + w, y0 + h)
 
 # ---------------------------------------------------------------- timeline
-S2_END, S3_END, S4_END, BLACK_AT, LOGO_AT = 90, 278, 360, 390, 405
-CUTS = [S2_END + round(i * 7.5) for i in range(NS + 1)]   # 25 cuts on half-beats
+S2_END, S3_END, S4_END, BLACK_AT, LOGO_AT = 90, 450, 720, 810, 825
+FX_LEN = 20   # frames per effect
+CUTS = [S2_END + round(i * 14.4) for i in range(NS + 1)]  # 25 cuts, ~0.48 s each
 
 def build_time(t):
     """Compress the original 0-150f build into 0-90f: hook x1.33, build x2."""
@@ -236,7 +237,7 @@ def scene_montage(img, d, t):
     grid_bg(d, t)
     i = max(k for k in range(NS) if CUTS[k] <= t)
     lt = t - CUTS[i]
-    k = min(7, int(lt))
+    k = min(14, int(lt))
     style = i % 4
     cx, cy, sc = CX, 1140, 0.8
     if style == 1:   # whip in from right
@@ -247,19 +248,19 @@ def scene_montage(img, d, t):
         cx -= 700 * (1 - expo_out(lt / 4))
     if style in (1, 3) and lt < 4 and i > 0:  # previous clip leaves the other way
         px = CX - (700 if style == 1 else -700) * expo_in(lt / 4)
-        phone_frame(img, d, clip(ORDER[i - 1], 7), px, cy, 0.8)
+        phone_frame(img, d, clip(ORDER[i - 1], 14), px, cy, 0.8)
     box = phone_frame(img, d, clip(ORDER[i], k), cx, cy, sc)
     if style == 0 and lt < 3:  # lime scan line on hard cut
         yl = lerp(box[3], box[1], lt / 3); d.line((box[0] - 30, yl, box[2] + 30, yl), fill=LIME, width=6)
     # header
     d.text((90, 310), f'{i + 1:02d}', font=font(44, 'Bold'), fill=LIME, anchor='ls')
     d.text((150, 310), f'/ {NS}', font=font(44, 'Medium'), fill=GRAY, anchor='ls')
-    if t < 180:
+    if t < 270:
         slam_word(d, t, 90, 450, 'ANY', 140, CREAM)
         slam_word(d, t, 98, 580, 'STYLE.', 140, LIME)
     else:
-        slam_word(d, t, 180, 450, 'ANY', 140, CREAM)
-        slam_word(d, t, 188, 580, 'MOOD.', 140, LIME)
+        slam_word(d, t, 270, 450, 'ANY', 140, CREAM)
+        slam_word(d, t, 278, 580, 'MOOD.', 140, LIME)
 
 def scene_effects(img, d, t):
     grid_bg(d, t)
@@ -304,11 +305,11 @@ def scene_finale(img, d, t):
     bb = d.textbbox((W / 2 - 20, 980), 'Vern', font=f, anchor='ms')
     r = 26 * sc
     d.ellipse((bb[2] + 14, 980 - 2 * r, bb[2] + 14 + 2 * r, 980), fill=LIME)
-    if t >= 411:
-        uu = expo_out(prog(t, 411, 8))
+    if t >= LOGO_AT + 6:
+        uu = expo_out(prog(t, LOGO_AT + 6, 8))
         d.text((W / 2, 1080 + lerp(30, 0, uu)), 'design studio', font=font(64, 'Medium'), fill=mix(BLACK, CREAM, uu), anchor='ms')
-    if t >= 420:
-        uu = expo_out(prog(t, 420, 8)); w2 = 300 * uu
+    if t >= LOGO_AT + 15:
+        uu = expo_out(prog(t, LOGO_AT + 15, 8)); w2 = 300 * uu
         d.rounded_rectangle((W / 2 - w2, 1170, W / 2 + w2, 1290), radius=60, fill=LIME)
         if uu > .7: d.text((W / 2, 1252), 'DM for a quote', font=font(62, 'Bold'), fill=BLACK, anchor='ms')
 
@@ -433,22 +434,47 @@ def scene_fx(img, d, t):
     char_slam(img, d, t, S3_END, 420, '+30', 220, LIME)
     char_slam(img, d, t, S3_END + 8, 545, 'EFFECTS.', 120, CREAM)
 
+import fxlib
+FX_SITES = ['mindmarket', 'ever', 'nagi-nail-tokyo', 'telescope', 'aoi-beauty-atelier', 'carter-ogunsola', 'sui-nail-atelier',
+            'ironside-computers', 'utsuroi-nail-spa', 'neue-montreal', 'chillhouse-soho', 'paint-box', 'slate-teams']
+
+@lru_cache(None)
+def full_clip(site, k):
+    return np.asarray(clip(site, k, W, round(PH * W / PW))[:H] if False else clip(site, k).resize((W, H), Image.LANCZOS))
+
+def scene_fx2(img, d, t):
+    lt = t - S3_END
+    idx = min(len(fxlib.EFFECTS) - 1, int(lt // FX_LEN)); u = (lt - idx * FX_LEN) / FX_LEN
+    name, fn = fxlib.EFFECTS[idx]
+    site = FX_SITES[idx % len(FX_SITES)]
+    base = full_clip(site, min(14, int((lt - idx * FX_LEN) * 0.75)))
+    img.paste(Image.fromarray(fn(base, u, t)), (0, 0)); d = ImageDraw.Draw(img)
+    band = Image.new('L', (W, H), 0); bd = ImageDraw.Draw(band)
+    bd.rectangle((0, 200, W, 720), fill=190)
+    img.paste(BLACK, (0, 0, W, H), band.filter(ImageFilter.GaussianBlur(45))); d = ImageDraw.Draw(img)
+    char_slam(img, d, t, S3_END, 450, 'ANY', 150, CREAM)
+    char_slam(img, d, t, S3_END + 6, 600, 'EFFECT.', 150, LIME)
+    st = S3_END + idx * FX_LEN
+    uu = expo_out(prog(t, st, 6))
+    d.text((90, 700), f'{idx + 1:02d}', font=font(48, 'Bold'), fill=LIME, anchor='ls')
+    d.text((170 + lerp(40, 0, uu), 700), name, font=font(48, 'Bold'), fill=mix(BLACK, CREAM, uu), anchor='ls')
+
 def frame(t):
     img = Image.new('RGB', (W, H), BLACK); d = ImageDraw.Draw(img)
     if t < S2_END: scene_hook(img, d, t)
     elif t < S3_END: scene_montage(img, d, t)
-    elif t < S4_END: scene_fx(img, d, t)
+    elif t < S4_END: scene_fx2(img, d, t)
     else: scene_finale(img, d, t)
     return post(img, t)
 
-HITS = (0, S2_END, S3_END, S4_END, LOGO_AT)
+HITS = (0, S2_END, S4_END, LOGO_AT) + tuple(range(S3_END, S4_END, FX_LEN))
 def post(img, t):
-    if t < S2_END or S3_END <= t < S4_END:
+    if t < S2_END:
         img = vfx.bloom(img, 0.5, threshold=205)
     hit = max((1 - (t - h) / 5) for h in HITS if 0 <= t - h < 5) if any(0 <= t - h < 5 for h in HITS) else 0
     if hit > 0: img = vfx.rgb_split(img, 14 * hit)
     # white/lime flash on section hits
-    for h, col in ((0, LIME), (S3_END, (255, 255, 255)), (S4_END, (255, 255, 255))):
+    for h, col in ((0, LIME), (S3_END, (255, 255, 255)), (S4_END, (255, 255, 255))) + tuple((x, LIME) for x in range(S3_END + FX_LEN, S4_END, FX_LEN * 2)):
         if 0 <= t - h < 3:
             a = int(200 * (1 - (t - h) / 3))
             img.paste(col, (0, 0, W, H), Image.new('L', (W, H), a))
@@ -482,20 +508,20 @@ def audio():
     bt = np.arange(int(SR * .5)) / SR
     def bass(hz): return np.sin(2 * np.pi * hz * bt) * np.minimum(1, bt * 200) * np.exp(-bt * 4)
     roots = [55.0, 55.0, 65.41, 49.0]
-    for b in range(26):            # beats 0-25; beat 26 (390f) silent; logo at 405
+    for b in range(BLACK_AT // BEAT):   # every beat until the silent beat
         fr = b * BEAT
         add(kick, fr, .9)
         if b >= 3: add(bass(roots[(b // 2) % 4]), fr + 7.5, .35)
-        if b < 6 or b >= 19: add(hat, fr + 7.5, .25)
+        if b < 6 or b >= S3_END // BEAT: add(hat, fr + 7.5, .25)
     for c in CUTS[:-1]: add(hat, c, .35); add(click, c, .25)               # every site cut
     for fr in (6, 52, 59, 67, 74, 79): add(click, fr, .5)                   # build clicks
-    for k in range(0, 30, 3): add(click, S3_END + k, .3)                   # effect tiles
+    for k in range(S3_END, S4_END - 10, FX_LEN): add(click, k, .45); add(whoosh, k - 4, .35)   # each effect
     for fr in (S2_END, S3_END, S4_END): add(whoosh, fr - 4, .6)
-    rt = np.arange(at(BLACK_AT) - at(345)) / SR
+    rt = np.arange(at(BLACK_AT) - at(BLACK_AT - 45)) / SR
     fhz = 200 + 1800 * (rt / rt[-1]) ** 2
     riser = (np.sin(2 * np.pi * np.cumsum(fhz) / SR) * 0.4 + 0.3 * rng.standard_normal(len(rt))) * (rt / rt[-1]) ** 2
-    add(riser, 345, .5)
-    add(impact, LOGO_AT, 1.0); add(click, 420, .5)
+    add(riser, BLACK_AT - 45, .5)
+    add(impact, LOGO_AT, 1.0); add(click, LOGO_AT + 15, .5)
     out[at(BLACK_AT):at(LOGO_AT)] = 0.0          # true silent beat
     out /= max(1e-6, np.abs(out).max())
     out = np.tanh(out * 3.0) / np.tanh(3.0)   # gentle saturation to tame peaks
@@ -506,7 +532,7 @@ def write_wav(path, sig):
     with wave.open(str(path), 'wb') as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
 
-def proof(frames=(15, 40, 70, 86, 120, 200, 250, 300, 340, 375, 420)):
+def proof(frames=(15, 60, 86, 150, 300, 420, 470, 530, 590, 650, 760, 850)):
     out = JOB / 'proof'; out.mkdir(exist_ok=True)
     thumbs = []
     for f in frames:
