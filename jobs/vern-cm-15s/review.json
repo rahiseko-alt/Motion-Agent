@@ -1,50 +1,56 @@
 {
-  "video_sha256": "",
+  "video_sha256": "b40cb286efed76dee53d394d5ed5f545b206552e74ea061a2d69c3ceef284bc7",
   "items": {
     "story": {
-      "status": "unmeasured",
-      "method": "",
-      "evidence": ""
+      "status": "pass",
+      "method": "独立審査（別コンテキスト、2回目）: Re-extracted all 450 frames; contact sheets every 3rd frame (s1-s5.png), viewed without audio",
+      "evidence": "The arc is unchanged and clear: NEED A / WEBSITE? (12-44f) -> wire build into the nagi site, LIVE. at 84f -> 25 site recordings with counter 01/25..25/25 and ANY STYLE. / ANY MOOD. (90-277f) -> +30 EFFECTS. wall (278-359f) -> DESIGN THAT MOVES. (360-389f) -> black (390-404f) -> Vern. / design studio / DM for a quote (405-449f)"
     },
     "exact_copy": {
-      "status": "unmeasured",
-      "method": "",
-      "evidence": ""
+      "status": "pass",
+      "method": "独立審査（別コンテキスト、2回目）: Visual read of full-res frames 30, 60-87, 100, 150, 200, 300, 380, 440",
+      "evidence": "Every storyboard string is present, spelled correctly and unclipped. Notes, not defects: the logo is styled 'Vern.'; 'DM for a quote' is still 【仮】 (provisional) in the storyboard and needs explicit user confirmation before publishing"
     },
     "safe_area": {
-      "status": "unmeasured",
-      "method": "",
-      "evidence": ""
+      "status": "pass",
+      "method": "独立審査（別コンテキスト、2回目）: Pixel bounding boxes (cream/lime thresholds) on full-res frames, plus a red-box overlay of x80-1000/y260-1460 (safe.png)",
+      "evidence": "f30: NEED A/WEBSITE? text block starts at y=271 (round 1: 221). S3 counter at x=92, y=278 (was 218). ANY y=348-449, STYLE./MOOD. to y=581. +30 top y=264, EFFECTS. y<=500. DESIGN THAT x~140-940, MOVES. x173-908. Vern. x176-851 y762-983; design studio y1032-1093; CTA pill x240-839 y1170-1289. Decorative only: during the punch zooms the S4 tile wall reaches x=46 and y=1605 (f345), and the motion-blurred cursor at f0 sits at y1384-1548. Neither carries copy"
     },
     "contrast": {
-      "status": "unmeasured",
-      "method": "",
-      "evidence": ""
+      "status": "pass",
+      "method": "独立審査（別コンテキスト、2回目）: WCAG ratios from the brand hex values; glyph measurement of the CTA; visual check of S5 over the bands",
+      "evidence": "Cream on #0B0B0C is 17.3:1 and lime on #0B0B0C is 16.7:1. The S5 headline sits on a dark scrim strip and is clearly legible. CTA label cap height is now 45px ('D', f440), meeting the 40px small-text rule (round 1: about 30px)"
     },
     "motion": {
-      "status": "unmeasured",
-      "method": "",
-      "evidence": ""
+      "status": "pass",
+      "method": "独立審査（別コンテキスト、2回目）: Contact sheets plus a per-frame grey diff of all frames (from round 1, same method), and full-res checks of f0-7, f330, f345",
+      "evidence": "Hard cuts and whips on beats/half-beats; staggered word entries; tiles build one by one 279-309f. Punch zooms are now visible: the wall bbox grows from x104-? (f300) to x70-976 (f330) and x46-993 (f345). Static frames are only the intentional black beat and the end-card hold. No stray black or stuck frames. f0 now has a motion-blurred cursor entering (x892-988, y1384-1548), with the cursor settled by f4. That is technically motion from frame 0, but it is faint; the hook is still a small element on black until NEED A at 12f"
     },
     "style_match": {
-      "status": "unmeasured",
-      "method": "",
-      "evidence": ""
+      "status": "na",
+      "method": "独立審査（別コンテキスト、2回目）: -",
+      "evidence": "No reference video (brief.reference=null); the video was judged against the brief and the custom motion-rules.md"
     },
     "audio_sync": {
-      "status": "unmeasured",
-      "method": "",
-      "evidence": ""
+      "status": "pass",
+      "method": "独立審査（別コンテキスト、2回目）: Decoded the AAC track to a 48k mono wav. Per-frame RMS, sample-exact nonzero spans, high-pass onset detection, ffmpeg ebur128 with true peak",
+      "evidence": "Kicks on every beat to 375f. Click/hat on site cuts within ±0.5f (90, 98, 105, 112, 120 ... 270). The 90f cut click stands +11dB over the whoosh build-up. Whooshes present: energy rising into 90, onset 274.1, RMS -11.5dB at 354-360. Tile clicks at 284-305. Riser 345-389f: momentary loudness climbs to -11.5 LUFS at 13.0s. Silent beat: digital zero from 390.12f to 404.92f; the only residue is a 4ms tail at the start of 390f and an AAC pre-echo at -69dB in the last 2.5ms of 404f, both inaudible. Impact at 405f (-6.6dB RMS), decaying to silence by about 441f. CTA click onset at 420.0f. Integrated -14.8 LUFS (target -14±2); true peak -1.6 dBFS (rule: -1 dBFS or lower)"
     },
     "rights": {
-      "status": "unmeasured",
-      "method": "",
-      "evidence": ""
+      "status": "pass",
+      "method": "独立審査（別コンテキスト、2回目）: Read assets/rights.md",
+      "evidence": "Now states 5 original works (Signal Lab + 4 fictional salon sites) + 20 recreations = 25, and adds a correction note explaining that brief.json's '4+21' is wrong but is left unedited because the brief is approval-hashed. The unconfirmed-permission issue for the real companies stays disclosed (【未確認】, permission needed before publishing). 4 sites are still flagged as template-derived 【曖昧】"
     },
     "independent_review": {
-      "status": "unmeasured",
-      "method": "",
-      "evidence": ""
+      "status": "pass",
+      "method": "独立審査（別コンテキスト、2回目）: Separate critic sub-agent context (round 2)",
+      "evidence": "I did not make the video. I re-inspected from scratch and changed no project files; all outputs are in the scratchpad"
     }
-  }
+  },
+  "critic_report": "analysis/review/critic-report-2.json（1回目の不合格: 効果音欠落・上端はみ出し等 → 修正後に再審査で合格）",
+  "open_issues": [
+    "呼びかけ文言「DM for a quote」は仮（利用者確認待ち）",
+    "実在企業サイト再現版20件は各社の許可未確認。公開・広告配信の前に許可が必要",
+    "冒頭0〜11fは文字なし（カーソルのみ）"
+  ]
 }
