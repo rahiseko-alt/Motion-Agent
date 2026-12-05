@@ -1,0 +1,68 @@
+{
+  "purpose": "Vern design studio（Webサイト制作サービス）の宣伝CM。見た人に『店のWebサイトを作ってくれる会社』と冒頭6秒以内に伝わり、DMで相談したくなること。Instagram リール / TikTok 向け縦型",
+  "audience": "個人店・サロン（ネイル・まつげ・美容・スパなど）の店主（日本）",
+  "reference": null,
+  "duration": 30,
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "brand": {
+    "logo": null,
+    "name": "Vern design studio",
+    "colors": [
+      "#0B0B0C",
+      "#F2F0EB",
+      "#C6FF3D"
+    ],
+    "fonts": [
+      "Inter / Inter Display (SIL OFL 1.1)",
+      "日本語: IPAゴシック（導入済み）。太字の Noto Sans JP 追加は利用者承認待ち"
+    ]
+  },
+  "exact_copy": [
+    "お店のサイト、",
+    "スマホで3秒で",
+    "閉じられてない？",
+    "Vern design studio",
+    "お店のWebサイト制作",
+    "ネイルサロン",
+    "まつげ・美容サロン",
+    "ネイル＆スパ",
+    "業種に合わせて",
+    "動きまでデザイン",
+    "Webサイト制作のご相談は",
+    "DMで相談する",
+    "制作例（デモ）"
+  ],
+  "visual_elements": [
+    "主役の制作例3件: 同リポジトリの架空店舗サイト nagi-nail-tokyo / aoi-beauty-atelier / utsuroi-nail-spa をスマホ幅で高画質録画（assets/captures/hd）",
+    "残り22サイトの短い録画（assets/clips、前案件から流用）",
+    "冒頭の『動かない地味なサイト』は本案件で描いた架空のひな形（実在サイトではない）",
+    "日本語のキネティックタイポグラフィ"
+  ],
+  "animation_type": "2D モーショングラフィックス（拍に同期した高速カット）",
+  "words_per_scene": "1画面 最大2行・1行12文字以内",
+  "audio": {
+    "mode": "generated",
+    "bgm": "ローカル合成のビート 120BPM（numpy で生成、外部素材なし）",
+    "sfx": [
+      "whoosh",
+      "click",
+      "impact",
+      "riser"
+    ],
+    "voice": null,
+    "target_lufs": -14
+  },
+  "banned": [
+    "unmotivated linear easing",
+    "all elements appear together",
+    "generic fade for every element"
+  ],
+  "engine": "python",
+  "output_formats": [
+    "mp4"
+  ],
+  "reference_rights": "参考動画なし。利用者発言(2026-12-05)「デモと、あとこのリポジトリの実験用だから、それで使う許可はある。」に基づき、実験用デモとして全サイトを使用。実在企業サイトの再現版を含むため、SNS等へ公開する前に各社の許可を利用者が確認すること【未確認】",
+  "notes": "前案件 vern-cm-15s の30秒版に対する利用者発言(2026-12-05)「単調だし、CMなのに何を伝えたいのか一切わからない」「そもそもサイトを作るサービスと言うことすらわからない。」を受けて作り直し。予備知識なしの別担当に見せた結果: 社名は27秒まで出ない、12-24秒で飛ばしたくなる、エフェクトは不具合に見える、英語で実感がわかない。届け先は利用者回答「個人店・サロン」。構成（悩み→Vern→実例3件→業種の幅→DM）は利用者発言「おｋ」で合意。業種はネイル・ヘア・カフェと提案したが、手元の独自サイトがネイル・まつげ・スパのみのため差し替え（要確認）。料金・納期の数字は未提供のため入れない。エフェクト見本は使わない。"
+}
