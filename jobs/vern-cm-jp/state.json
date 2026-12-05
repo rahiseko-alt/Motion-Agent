@@ -1,0 +1,17 @@
+{
+  "rules": {
+    "evidence": "利用者発言(2026-12-05)「おｋ」（構成案への同意）および「おｋ、ついか」（試し画像と絵コンテ提示への同意、書体追加の承認）。動きの規則ファイル自体は個別に提示しておらず、絵コンテと試し画像を通じた承認として記録",
+    "hashes": {
+      "brief.json": "edd8878cf52462cacf34178028eb21e2e150e1808f3bcc916ee433eb0dc7b532",
+      "motion-rules.md": "d211de2f77f2d0f2b0ff8a9b6355848b32a58ab025853716dc7a8dad7946a809"
+    }
+  },
+  "storyboard": {
+    "evidence": "利用者発言(2026-12-05)「おｋ、ついか」: proof/contact.png と流れの説明を提示した直後の返答。書体を Noto Sans JP に変更して制作する",
+    "hashes": {
+      "brief.json": "edd8878cf52462cacf34178028eb21e2e150e1808f3bcc916ee433eb0dc7b532",
+      "motion-rules.md": "d211de2f77f2d0f2b0ff8a9b6355848b32a58ab025853716dc7a8dad7946a809",
+      "storyboard.md": "d8bb016d77fd57c3540d8363796bb243c16757357e179b6e9e4a8364a9422283"
+    }
+  }
+}

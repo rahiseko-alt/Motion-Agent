@@ -1,0 +1,26 @@
+{
+  "default": "hyperframes",
+  "policy": "one_primary_engine_per_project; optional libraries only; verify and approve external dependencies before installation",
+  "engines": [
+    {"id":"hyperframes","url":"https://github.com/heygen-com/hyperframes","role":"HTML/GSAP timeline, general motion graphics, editable render","status":"optional_not_installed"},
+    {"id":"remotion","url":"https://github.com/remotion-dev/remotion","role":"React product demos; license review required","status":"optional_not_installed"},
+    {"id":"motion-canvas","url":"https://github.com/motion-canvas/motion-canvas","role":"diagram/explainer","status":"optional_not_installed"},
+    {"id":"python","url":"https://www.python.org/","role":"procedural rendering, raster/vector, custom styles; local fallback","status":"local_runtime"},
+    {"id":"ffmpeg","url":"https://ffmpeg.org/","role":"reference extraction, encoding, measurements, audio mix","status":"local_runtime"}
+  ],
+  "modules": [
+    {"id":"motion-agent-toolkit","url":"https://github.com/Pulli69/motion-agent-toolkit","role":"reference, transitions, typography, voice, SFX, QA"},
+    {"id":"lemo-opuscar","url":"https://github.com/lemomo-ai/lemo-opuscar","role":"99 style reference library"},
+    {"id":"make-the-film","url":"https://github.com/JamesDimachkie/make-the-film","role":"custom Python/OpenGL/GLSL render and procedural sound"},
+    {"id":"theatre","url":"https://github.com/theatre-js/theatre","role":"keyframes"},
+    {"id":"pixijs","url":"https://github.com/pixijs/pixijs","role":"2D layers"},
+    {"id":"r3f","url":"https://github.com/pmndrs/react-three-fiber","role":"React 3D"},
+    {"id":"rapier","url":"https://github.com/dimforge/rapier","role":"physics"},
+    {"id":"tone","url":"https://github.com/Tonejs/Tone.js","role":"audio sequencing"},
+    {"id":"wavesurfer","url":"https://github.com/katspaugh/wavesurfer.js","role":"waveform"},
+    {"id":"popcraft","url":"https://github.com/spacedevin/claude-skills","role":"design and frame review"},
+    {"id":"kokoro","url":"https://github.com/hexgrad/kokoro","role":"optional local voice"},
+    {"id":"whisper","url":"https://github.com/openai/whisper","role":"optional local speech timing"}
+  ],
+  "module_status":"listed for agent discovery; not vendored or installed; license and actual runtime must be checked"
+}

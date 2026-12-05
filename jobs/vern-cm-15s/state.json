@@ -1,0 +1,17 @@
+{
+  "rules": {
+    "evidence": "利用者発言 2026-12-05「いいけど、.を勝手につけたところ消しとけ」— 30秒試写版への承認（条件のピリオド削除を反映済みの規則・絵コンテ）",
+    "hashes": {
+      "brief.json": "8b3296116abcf7c24cd2845724d6cb4d21266cbb73e9d449eeece7e1658cbc1b",
+      "motion-rules.md": "7146df12cc049d4631a42d7abeb53410860bb92ccb4a2660f07e05261136dce8"
+    }
+  },
+  "storyboard": {
+    "evidence": "利用者発言 2026-12-05「いいけど、.を勝手につけたところ消しとけ」— 30秒試写版への承認（条件のピリオド削除を反映済みの規則・絵コンテ）",
+    "hashes": {
+      "brief.json": "8b3296116abcf7c24cd2845724d6cb4d21266cbb73e9d449eeece7e1658cbc1b",
+      "motion-rules.md": "7146df12cc049d4631a42d7abeb53410860bb92ccb4a2660f07e05261136dce8",
+      "storyboard.md": "095c7fad1015f3a006100beb17c8050b74a88b125cd5e13350154f16f6ab215e"
+    }
+  }
+}

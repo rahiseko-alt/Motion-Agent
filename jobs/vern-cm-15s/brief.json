@@ -1,0 +1,55 @@
+{
+  "purpose": "Vern design studio（Webデザイン制作サービス）の宣伝CM。Instagram リール / TikTok 向け縦型。ハイセンス・スピード感・拡散されやすい作り",
+  "audience": "SNS で店舗・事業の集客をしたい個人事業主・小規模事業者（日本）",
+  "reference": null,
+  "duration": 30,
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "brand": {
+    "logo": null,
+    "name": "Vern design studio",
+    "colors": [
+      "#0B0B0C",
+      "#F2F0EB",
+      "#C6FF3D"
+    ],
+    "fonts": [
+      "Inter / Inter Display (SIL OFL 1.1, システム導入済み)"
+    ]
+  },
+  "exact_copy": [
+    "Vern design studio"
+  ],
+  "visual_elements": [
+    "利用者指定リポジトリ rahiseko-alt/codex-site-1126 の全25サイト（独自4件＋実在企業サイトの再現版21件）をスマホ幅でローカル起動し、読み込み・スクロールの動きを録画",
+    "同リポジトリ Signal Lab の30エフェクトデモの動き",
+    "冒頭のワイヤー枠からの組み上げ（本案件で描画）",
+    "キネティックタイポグラフィ"
+  ],
+  "animation_type": "2D モーショングラフィックス（拍に同期した高速カット）",
+  "words_per_scene": "1画面 最大4語",
+  "audio": {
+    "mode": "generated",
+    "bgm": "ローカル合成のビート 120BPM（numpy で生成、外部素材なし）",
+    "sfx": [
+      "whoosh",
+      "click",
+      "impact",
+      "riser"
+    ],
+    "voice": null,
+    "target_lufs": -14
+  },
+  "banned": [
+    "unmotivated linear easing",
+    "all elements appear together",
+    "generic fade for every element"
+  ],
+  "engine": "python",
+  "output_formats": [
+    "mp4"
+  ],
+  "reference_rights": "参考動画なし。利用者発言(2026-12-05)「デモと、あとこのリポジトリの実験用だから、それで使う許可はある。」に基づき、実験用デモとして全サイトを使用。実在企業サイトの再現版を含むため、SNS等へ公開する前に各社の許可を利用者が確認すること【未確認】",
+  "notes": "利用者回答(2026-12-05): 素材=完全オリジナル / 名称=Vern design studio / 尺=15秒 / 音=自作の効果音+ビート。CTA文言は未指定のため【仮】で提案中。日本語書体は環境に無く、英語コピーで提案中。 / 利用者発言(2026-12-05)「俺が指定したリポジトリのフォルダに入っているサイトとかをちゃんと使うんだよ。」により画面素材を差し替え。 / 利用者発言「再現版も使え」「たくさんあるんだから全部使え」により全サイト・全エフェクトへ拡大。 / 利用者発言(2026-12-05)「あと短すぎる。30秒くらいにしたい。」により30秒へ。「11秒当たりの枠の中。これなんかのサイトの中身を抜いただけだろ？」により、エフェクト場面は本案件で一から作った13種の効果を各サイト画面にかける形に変更（Signal Lab の切り抜きは不使用）。"
+}
