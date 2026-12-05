@@ -30,9 +30,8 @@ HEROES = [  # site, label, first capture shot, start frame
 ]
 HERO_LEN = 140
 TAP_AT = 540
-WIDE = ['mindmarket', 'sui-nail-atelier', 'carter-ogunsola', 'chillhouse-soho', 'ever', 'paint-box',
-        'ironside-computers', 'townhouse', 'neue-montreal', 'tenoverten', 'eliza-doltu', 'longleage']
-WIDE_CUT = 7.5
+WIDE = ['sui-nail-atelier', 'utsuroi-nail-spa', 'nagi-nail-tokyo', 'aoi-beauty-atelier']   # own demo sites only
+WIDE_CUT = 22.5
 WALL_AT = 690
 DM_TAP = 810
 ALL25 = ['nagi-nail-tokyo', 'mindmarket', 'carter-ogunsola', 'ever', 'neue-montreal', 'ironside-computers', 'sui-nail-atelier',
@@ -189,17 +188,17 @@ def scene_who(img, t):
     d = ImageDraw.Draw(img)
     if t < LOGO_AT: return                      # half-beat of black before the name
     # logo slams in, then moves up to make room for the build at 150f
-    mv = expo_out(prog(t, 150, 10))
-    y = lerp(820, 470, mv); sc = lerp(1.0, 0.62, mv)
+    mv = expo_out(prog(t, 150, 14))
+    y = lerp(780, 400, mv); sc = lerp(1.0, 0.62, mv)
     if t < 176: logo(img, t, LOGO_AT, y, sc)
     else:
         e = expo_in(prog(t, 176, 4)); logo(img, LOGO_AT + 99, LOGO_AT, y - 300 * e, sc)
-    ty = lerp(1080, 700, mv)
+    ty = lerp(1000, 560, mv)
     if t < 176:
-        jtext(img, t, 120, ty, [('お店の', CREAM), ('Webサイト', LIME), ('制作', CREAM)], round(lerp(96, 64, mv)))
-        if t >= 124:
-            u = expo_out(prog(t, 124, 8)); bw = 560 * lerp(1, 0.67, mv) * u
-            d.rectangle((W / 2 - bw / 2, ty + lerp(70, 48, mv), W / 2 + bw / 2, ty + lerp(78, 54, mv)), fill=LIME)
+        jtext(img, t, 118, ty, [('お店の', CREAM), ('Webサイト', LIME), ('制作', CREAM)], 80)
+        if t >= 122:
+            u = expo_out(prog(t, 122, 8)); bw = 480 * u
+            d.rectangle((W / 2 - bw / 2, ty + 58, W / 2 + bw / 2, ty + 64), fill=LIME)
     # wireframe of the first example builds in the hero phone position
     if t >= 152:
         h = round(HERO_W * 693 / 390); x0, y0 = HERO_CX - HERO_W / 2, HERO_CY - h / 2 + 120
@@ -221,22 +220,25 @@ def scene_examples(img, t):
     i = min(2, int((t - S3) // HERO_LEN))
     site, label, first, start = HEROES[i]
     lt = t - start
-    im = hero_frame(site, first, max(0, lt) / FPS)
-    backdrop(img, (site, int(lt) // 6), hero_frame(site, first, (int(lt) // 6 * 6) / FPS))
+    ft = lt
+    if site == 'aoi-beauty-atelier': ft = lt * 0.6                     # stay on the interior photo, not the blurred leaves
+    if site == 'utsuroi-nail-spa': ft = min(lt, TAP_AT - 10 - start) + max(0, lt - (TAP_AT + 16 - start))   # hold still for the tap
+    im = hero_frame(site, first, max(0, ft) / FPS)
+    backdrop(img, (site, int(ft) // 6), hero_frame(site, first, (int(ft) // 6 * 6) / FPS))
     # whip in from the right / out to the left, slight push-in while it plays
-    xin = lerp(1150, 0, expo_out(prog(lt, 0, 9)))
+    xin = lerp(620, 0, expo_out(prog(lt, 0, 8)))
     xout = -1150 * expo_in(prog(lt, HERO_LEN - 6, 6)) if i < 2 or t >= S4 - 6 else 0
     wpx = round(HERO_W * lerp(1.0, 1.04, lt / HERO_LEN))
     box = phone(img, im, HERO_CX + xin + xout, HERO_CY + 120, wpx)
     band(img, 230, 520, 0.6)
-    jtext(img, t, start + 3, 300, [(f'制作例（デモ）  0{i + 1} / 03', LIME)], 46, exit_at=start + HERO_LEN - 6, bold=False)
-    jtext(img, t, start + 5, 420, [(label, CREAM)], 104, exit_at=start + HERO_LEN - 6)
+    jtext(img, t, start, 300, [(f'制作例（デモ）  0{i + 1} / 03', LIME)], 46, exit_at=start + HERO_LEN - 6, bold=False)
+    jtext(img, t, start + 2, 420, [(label, CREAM)], 104, exit_at=start + HERO_LEN - 6)
     if site == 'utsuroi-nail-spa' and TAP_AT - 8 <= t < TAP_AT + 14:
         tx, ty = box[0] + (box[2] - box[0]) * TAP_X, box[1] + (box[3] - box[1]) * TAP_Y
         finger(img, tx + lerp(60, 0, expo_out(prog(t, TAP_AT - 8, 6))), ty + lerp(140, 0, expo_out(prog(t, TAP_AT - 8, 6))),
                expo_out(prog(t, TAP_AT, 3)) * (1 - prog(t, TAP_AT + 6, 4)))
         ripple(img, tx, ty, t, TAP_AT)
-TAP_X, TAP_Y = 0.5, 0.155   # header 予約する button position in the utsuroi footage at TAP_AT
+TAP_X, TAP_Y = 0.5, 0.235   # header 予約する button position in the utsuroi footage at TAP_AT
 
 # ---------------------------------------------------------------- S4: range
 def scene_range(img, t):
@@ -259,6 +261,9 @@ def scene_range(img, t):
             if -ch < y < H:
                 img.paste(clip(site, 7).resize((cw, ch), Image.BILINEAR), (round(x), round(y)), rounded_mask(cw, ch, 18))
     band(img, 280, 620, 0.82)
+    if t < WALL_AT:
+        band(img, 1395, 1475, 0.75)
+        ImageDraw.Draw(img).text((W / 2, 1435), '制作例（デモ）', font=jfont(44, False), fill=CREAM, anchor='mm')
     jtext(img, t, S4 + 2, 380, [('業種に合わせて', CREAM)], 96, exit_at=S5 - 6)
     jtext(img, t, S4 + 45, 510, [('動きまで', LIME), ('デザイン', CREAM)], 96, exit_at=S5 - 6)
 
@@ -283,8 +288,8 @@ def scene_dm(img, t):
                                 outline=tuple(round(c * (1 - bu)) for c in LIME), width=3)
     if DM_TAP - 10 <= t < DM_TAP + 16:
         a = expo_out(prog(t, DM_TAP - 10, 8))
-        finger(img, lerp(760, 640, a), lerp(1500, 1190, a), expo_out(prog(t, DM_TAP, 3)) * (1 - prog(t, DM_TAP + 6, 4)))
-    ripple(img, 640, 1190, t, DM_TAP)
+        finger(img, lerp(960, 850, a), lerp(1500, 1195, a), expo_out(prog(t, DM_TAP, 3)) * (1 - prog(t, DM_TAP + 6, 4)))
+    ripple(img, 850, 1195, t, DM_TAP)
 
 # ---------------------------------------------------------------- frame
 HITS = (0, LOGO_AT, S3, S4, S5)
