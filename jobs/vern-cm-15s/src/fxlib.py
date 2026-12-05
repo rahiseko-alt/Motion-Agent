@@ -50,7 +50,7 @@ def halftone(a, u, t):
             r = g[j, i] * 13 * wob
             if r > 1.2:
                 cx, cy = i * 24 + 12, j * 24 + 12
-                d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(198, 255, 61))
+                d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(242, 240, 235))
     return np.asarray(im)
 
 def kaleido(a, u, t):
@@ -77,7 +77,7 @@ def zoomblur(a, u, t):
 def duotone(a, u, t):
     l = (a.astype(np.float32) @ np.array([0.299, 0.587, 0.114], np.float32))[..., None] / 255
     l = np.clip((l - 0.15) * 1.4, 0, 1)
-    out = (1 - l) * VIOLET * 0.35 + l * LIME
+    out = (1 - l) * np.array([40, 20, 90], np.float32) + l * np.array([255, 150, 190], np.float32)
     return out.astype(np.uint8)
 
 def textmask(a, u, t, word='FX'):
@@ -106,7 +106,7 @@ def tunnel(a, u, t):
     return np.asarray(img)
 
 def neon(a, u, t):
-    base = Image.fromarray((a.astype(np.float32) * 0.35).astype(np.uint8))
+    base = Image.fromarray((a.astype(np.float32) * 0.65).astype(np.uint8))
     lay = Image.new('RGB', (W, H), 0); d = ImageDraw.Draw(lay)
     for k in range(9):
         pts = []
@@ -129,10 +129,10 @@ def particles(a, u, t):
     cols = a[ys, xs].reshape(-1, 3)
     xs = xs.reshape(-1).astype(np.float32); ys = ys.reshape(-1).astype(np.float32)
     ang = rng.uniform(0, 2 * math.pi, xs.size); sp = rng.uniform(0.2, 1.0, xs.size)
-    e = ease(u) ** 1.5
+    e = 0.55 * ease(u) ** 1.5
     px = xs + np.cos(ang) * sp * 900 * e + (xs - W / 2) * 0.6 * e
     py = ys + np.sin(ang) * sp * 900 * e - 300 * e
-    img = Image.new('RGB', (W, H), (11, 11, 12)); d = ImageDraw.Draw(img)
+    img = Image.fromarray((a.astype(np.float32) * 0.45 * (1 - e)).astype(np.uint8)); d = ImageDraw.Draw(img)
     r = max(2, int(step * 0.45 * (1 - 0.5 * e)))
     for x, y, c in zip(px, py, cols):
         if 0 <= x < W and 0 <= y < H:

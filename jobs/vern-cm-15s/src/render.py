@@ -233,28 +233,48 @@ def build_time(t):
 def scene_build2(img, d, t):
     scene_build(img, d, build_time(t))
 
+BANNER_SITES = {'herzel-zahnarzt', 'christen-dijoux', 'tenoverten', 'telescope'}
+
+@lru_cache(None)
+def phone_clip(site, k):
+    im = clip(site, k)
+    if site in BANNER_SITES:   # cookie banner sits in the lower part: show the top 66% enlarged
+        f = 0.5 if site == 'herzel-zahnarzt' else 0.66
+        im = im.crop((round(PW * (1 - f) / 2), 0, round(PW * (1 + f) / 2), round(PH * f))).resize((PW, PH), Image.LANCZOS)
+    return im
+
+@lru_cache(None)
+def backdrop(site, k):
+    im = phone_clip(site, k).resize((W // 8, H // 8), Image.BILINEAR).filter(ImageFilter.GaussianBlur(3)).resize((W, H), Image.BILINEAR)
+    return Image.fromarray((np.asarray(im, np.float32) * 0.42).astype(np.uint8))
+
 def scene_montage(img, d, t):
-    grid_bg(d, t)
     i = max(k for k in range(NS) if CUTS[k] <= t)
     lt = t - CUTS[i]
     k = min(14, int(lt))
+    site = ORDER[i]
+    img.paste(backdrop(site, k // 3 * 3), (0, 0)); d = ImageDraw.Draw(img)
     style = i % 4
-    cx, cy, sc = CX, 1140, 0.8
-    if style == 1:   # whip in from right
-        cx += 700 * (1 - expo_out(lt / 4))
-    elif style == 2: # punch zoom
-        sc *= lerp(1.12, 1.0, expo_out(lt / 5))
-    elif style == 3: # whip in from left
-        cx -= 700 * (1 - expo_out(lt / 4))
-    if style in (1, 3) and lt < 4 and i > 0:  # previous clip leaves the other way
-        px = CX - (700 if style == 1 else -700) * expo_in(lt / 4)
-        phone_frame(img, d, clip(ORDER[i - 1], 14), px, cy, 0.8)
-    box = phone_frame(img, d, clip(ORDER[i], k), cx, cy, sc)
-    if style == 0 and lt < 3:  # lime scan line on hard cut
-        yl = lerp(box[3], box[1], lt / 3); d.line((box[0] - 30, yl, box[2] + 30, yl), fill=LIME, width=6)
-    # header
+    side = 1 if i % 2 == 0 else -1
+    ry = side * lerp(0.55, 0.22, expo_out(lt / 8))          # card swings toward camera on every cut
+    rx = 0.06
+    x = side * lerp(-260, 0, expo_out(lt / 7)) if style in (1, 3) else 0
+    z = lerp(-380, 0, expo_out(lt / 6)) if style == 2 else lerp(250, 0, expo_out(lt / 8))
+    beat_punch = 1 - expo_out(prog((t - CUTS[0]) % 15, 0, 6))
+    z -= 60 * beat_punch
+    im = phone_clip(site, k)
+    q = vfx.card_quad(PW * 0.98, PH * 0.98, x, 120, z, ry, rx)
+    vfx.paste_quad(img, im, q)
+    d = ImageDraw.Draw(img)
+    d.line(q + [q[0]], fill=LIME if style == 0 else (240, 240, 240), width=4)
+    xs = [p_[0] for p_ in q]; ys = [p_[1] for p_ in q]
+    vfx.sweep(img, t, CUTS[i], (min(xs), min(ys), max(xs), max(ys)), dur=8, alpha=0.28)
+    d = ImageDraw.Draw(img)
+    # header with dark backing
+    band = Image.new('L', (W, H), 0); ImageDraw.Draw(band).rectangle((0, 230, W, 640), fill=200)
+    img.paste(BLACK, (0, 0, W, H), band.filter(ImageFilter.GaussianBlur(40))); d = ImageDraw.Draw(img)
     d.text((90, 310), f'{i + 1:02d}', font=font(44, 'Bold'), fill=LIME, anchor='ls')
-    d.text((150, 310), f'/ {NS}', font=font(44, 'Medium'), fill=GRAY, anchor='ls')
+    d.text((150, 310), f'/ {NS}', font=font(44, 'Medium'), fill=(150, 150, 155), anchor='ls')
     if t < 270:
         slam_word(d, t, 90, 450, 'ANY', 140, CREAM)
         slam_word(d, t, 98, 580, 'STYLE', 140, LIME)
@@ -299,7 +319,12 @@ def scene_finale(img, d, t):
         slam_word(d, t, S4_END + 8, 1080, 'MOVES', 190, LIME)
         return
     u = expo_out(prog(t, LOGO_AT, 8))
-    sc = lerp(1.15, 1.0, u)
+    sc = lerp(1.15, 1.0, u) * (1 + 0.012 * math.sin((t - LOGO_AT) / 6))
+    vfx.burst(d, t, LOGO_AT, W / 2, 940, seed=21, n=40, speed=760)
+    for j, bt in enumerate(range(LOGO_AT + 30, N, 15)):
+        if t >= bt:
+            uu = expo_out(prog(t, bt, 8)); y = 1360 + j * 26
+            d.rounded_rectangle((W / 2 - 150 * uu, y, W / 2 + 150 * uu, y + 8), radius=4, fill=LIME if j % 2 == 0 else (90, 90, 96))
     f = font(round(300 * sc), 'Black')
     d.text((W / 2, 980), 'Vern', font=f, fill=CREAM, anchor='ms')
     # (logo period removed per user request)
@@ -352,6 +377,10 @@ def scene_hook(img, d, t):
     else:
         cd.rounded_rectangle(box, radius=36, outline=CREAM, width=5)
         for (cx, cy) in ((0, 0), (CW - 1, 0), (0, CH - 1), (CW - 1, CH - 1)): cd.rectangle((cx - 9, cy - 9, cx + 9, cy + 9), fill=LIME)
+    for gs, gsite in ((15, 'mindmarket'), (24, 'ever'), (33, 'neue-montreal'), (42, 'sui-nail-atelier')):
+        if gs <= t < gs + 4:
+            g = fit_cover(gsite, CW, CH); a_ = int(150 * (1 - (t - gs) / 4))
+            card.paste(g, (0, 0), Image.new('L', (CW, CH), a_))
     if tb >= 135:  # real site wipes in
         u = expo_out(prog(tb, 135, 9)); shot = fit_cover('nagi-nail-tokyo', CW, CH)
         yl = round(lerp(CH, 0, u)); card.paste(shot.crop((0, yl, CW, CH)), (0, yl))
@@ -448,10 +477,11 @@ def scene_fx2(img, d, t):
     base = full_clip(site, min(14, int((lt - idx * FX_LEN) * 0.75)))
     img.paste(Image.fromarray(fn(base, u, t)), (0, 0)); d = ImageDraw.Draw(img)
     band = Image.new('L', (W, H), 0); bd = ImageDraw.Draw(band)
-    bd.rectangle((0, 200, W, 720), fill=190)
-    img.paste(BLACK, (0, 0, W, H), band.filter(ImageFilter.GaussianBlur(45))); d = ImageDraw.Draw(img)
+    bd.rectangle((0, 180, W, 760), fill=255)
+    img.paste(BLACK, (0, 0, W, H), band.filter(ImageFilter.GaussianBlur(24))); d = ImageDraw.Draw(img)
     char_slam(img, d, t, S3_END, 450, 'ANY', 150, CREAM)
-    char_slam(img, d, t, S3_END + 6, 600, 'EFFECT', 150, LIME)
+    hit_u = expo_out(prog(t, S3_END + idx * FX_LEN, 5))
+    char_slam(img, d, t, S3_END + 6, 600, 'EFFECT', 150, LIME) if idx == 0 else d.text((W / 2, 600), 'EFFECT', font=font(round(150 * lerp(1.18, 1.0, hit_u)), 'Black'), fill=LIME, anchor='ms')
     st = S3_END + idx * FX_LEN
     uu = expo_out(prog(t, st, 6))
     d.text((90, 700), f'{idx + 1:02d}', font=font(48, 'Bold'), fill=LIME, anchor='ls')
@@ -472,9 +502,9 @@ def post(img, t):
     hit = max((1 - (t - h) / 5) for h in HITS if 0 <= t - h < 5) if any(0 <= t - h < 5 for h in HITS) else 0
     if hit > 0: img = vfx.rgb_split(img, 14 * hit)
     # white/lime flash on section hits
-    for h, col in ((0, LIME), (S3_END, (255, 255, 255)), (S4_END, (255, 255, 255))) + tuple((x, LIME) for x in range(S3_END + FX_LEN, S4_END, FX_LEN * 2)):
+    for h, col in ((0, LIME), (S3_END, (255, 255, 255))) + tuple((x, LIME) for x in range(S3_END + FX_LEN, S4_END, FX_LEN * 2)):
         if 0 <= t - h < 3:
-            a = int(200 * (1 - (t - h) / 3))
+            a = int((200 if h in (0, S3_END) else 110) * (1 - (t - h) / 3))
             img.paste(col, (0, 0, W, H), Image.new('L', (W, H), a))
     return vfx.grain(img, t, 6)
 
@@ -520,6 +550,9 @@ def audio():
     riser = (np.sin(2 * np.pi * np.cumsum(fhz) / SR) * 0.4 + 0.3 * rng.standard_normal(len(rt))) * (rt / rt[-1]) ** 2
     add(riser, BLACK_AT - 45, .5)
     add(impact, LOGO_AT, 1.0); add(click, LOGO_AT + 15, .5)
+    for fr in range(LOGO_AT + 30, N, 15):
+        add(kick, fr, .55); add(hat, fr + 7.5, .2)
+        add(bass(55.0), fr + 7.5, .25)
     out[at(BLACK_AT):at(LOGO_AT)] = 0.0          # true silent beat
     out /= max(1e-6, np.abs(out).max())
     out = np.tanh(out * 3.0) / np.tanh(3.0)   # gentle saturation to tame peaks
