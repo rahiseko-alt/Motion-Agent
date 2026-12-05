@@ -7,7 +7,7 @@ import math, subprocess, sys, wave
 from functools import lru_cache
 from pathlib import Path
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 JOB = Path(__file__).resolve().parent.parent
 W, H, FPS, N = 1080, 1920, 30, 450
@@ -179,153 +179,124 @@ def scene_build(img, d, t):
         d.text((90 + dx, 250), f'{STEP_WORDS.index((start, cur)) + 1:02d}/06', font=font(40, 'Medium'), fill=GRAY, anchor='ls')
 
 
-# ---------------------------------------------------------------- captured sites (codex-site-1126, fictional salon concepts)
-CAP = JOB / 'assets' / 'captures'
-SITE_META = [('nagi-nail-tokyo', 'nagi nail studio'), ('sui-nail-atelier', 'sui nail atelier'),
-             ('aoi-beauty-atelier', 'aoi beauty atelier'), ('utsuroi-nail-spa', 'utsuroi nail & spa')]
-PW, PH = 600, 1066   # phone screen (390x693 viewport ratio)
-
-class _Sites(list):
-    def __getitem__(self, i):
-        if not len(self): self._load()
-        return list.__getitem__(self, i)
-    def __iter__(self):
-        if not len(self): self._load()
-        return list.__iter__(self)
-    def _load(self):
-        for key, label in SITE_META:
-            hero = Image.open(CAP / f'{key}-m-hero.png').convert('RGB')
-            full = Image.open(CAP / f'{key}-m-full.png').convert('RGB')
-            full = full.resize((PW, round(full.height * PW / full.width)), Image.LANCZOS)
-            desk = Image.open(CAP / f'{key}-d-hero.png').convert('RGB')
-            self.append({'key': key, 'label': label, 'hero': hero, 'full': full, 'desk': desk})
-Image.MAX_IMAGE_PIXELS = None
-SITES = _Sites()
+# ---------------------------------------------------------------- captured footage (assets/clips, assets/fx; see src/prep.py)
+CLIPS = JOB / 'assets' / 'clips'
+FXDIR = JOB / 'assets' / 'fx'
+PW, PH = 600, 1066
+ORDER = ['nagi-nail-tokyo', 'mindmarket', 'carter-ogunsola', 'ever', 'neue-montreal', 'ironside-computers', 'sui-nail-atelier',
+         'telescope', 'chillhouse-soho', 'christen-dijoux', 'paint-box', 'aoi-beauty-atelier', 'bratiiev', 'slate-teams',
+         'townhouse', 'maxima-therapy', 'emcell', 'utsuroi-nail-spa', 'tenoverten', 'eliza-doltu', 'arkskinclinic',
+         'longleage', 'nail-cotty', 'herzel-zahnarzt', 'rive-field-studies']
+NS = len(ORDER)
+FX_IDS = [f'c{i:02d}' for i in range(1, 31)]
 
 @lru_cache(None)
-def _fit(key, kind, w, h):
-    src = next(s for s in SITES if s['key'] == key)[kind]
-    sc = max(w / src.width, h / src.height)
-    im = src.resize((max(w, round(src.width * sc)), max(h, round(src.height * sc))), Image.LANCZOS)
-    return im.crop((0, 0, w, h))
-def fit_cover(site, w, h, kind='hero'): return _fit(site['key'], kind, max(1, w), max(1, h))
+def clip(site, k, w=PW, h=PH):
+    im = Image.open(CLIPS / site / f'{k}.jpg').convert('RGB')
+    return im if (w, h) == (PW, PH) else im.resize((w, h), Image.LANCZOS)
 
+@lru_cache(None)
+def fx(cid, k, w, h):
+    im = ImageOps.autocontrast(Image.open(FXDIR / f'{cid}-{k}.jpg').convert('RGB'), cutoff=1)
+    sc = max(w / im.width, h / im.height)
+    im = im.resize((max(w, round(im.width * sc)), max(h, round(im.height * sc))), Image.LANCZOS)
+    x = (im.width - w) // 2; y = (im.height - h) // 2
+    return im.crop((x, y, x + w, y + h))
+
+@lru_cache(None)
 def rounded_mask(w, h, r):
     m = Image.new('L', (w, h), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, w - 1, h - 1), radius=r, fill=255); return m
 
-def phone(img, d, site, cx, cy, scroll, scale=1.0):
+def fit_cover(site, w, h, kind='hero'):
+    # used by the build scene: first frame of the nagi clip fills the wireframe card
+    return clip(site if isinstance(site, str) else 'nagi-nail-tokyo', 0, max(1, w), max(1, h))
+SITES = ['nagi-nail-tokyo']
+
+def phone_frame(img, d, im, cx, cy, scale=1.0):
     w, h = round(PW * scale), round(PH * scale)
+    if im.size != (w, h): im = im.resize((w, h), Image.BILINEAR)
     x0, y0 = round(cx - w / 2), round(cy - h / 2)
-    full = site['full']
-    top = round(clamp(scroll) * max(0, full.height - PH))
-    view = full.crop((0, top, PW, top + PH))
-    if scroll <= 0: view = fit_cover(site, PW, PH)
-    if scale != 1.0: view = view.resize((w, h), Image.BILINEAR)
     d.rounded_rectangle((x0 - 14, y0 - 14, x0 + w + 14, y0 + h + 14), radius=round(62 * scale), fill=(28, 28, 30))
-    img.paste(view, (x0, y0), rounded_mask(w, h, round(48 * scale)))
+    img.paste(im, (x0, y0), rounded_mask(w, h, round(48 * scale)))
     return (x0, y0, x0 + w, y0 + h)
 
-# ---------------------------------------------------------------- S3 : industries
-INDUSTRIES = [
-    ('CAFE', (59, 42, 32), (242, 230, 216), (217, 142, 74), 'circle'),
-    ('SALON', (244, 217, 208), (42, 27, 27), (180, 101, 111), 'arch'),
-    ('GYM', (17, 17, 17), (242, 240, 235), (255, 77, 46), 'bars'),
-    ('HOTEL', (28, 43, 58), (233, 226, 208), (201, 169, 110), 'window'),
-    ('STUDIO', (242, 240, 235), (11, 11, 12), (198, 255, 61), 'blob'),
-]
+# ---------------------------------------------------------------- timeline
+S2_END, S3_END, S4_END, BLACK_AT, LOGO_AT = 90, 278, 360, 390, 405
+CUTS = [S2_END + round(i * 7.5) for i in range(NS + 1)]   # 25 cuts on half-beats
 
-def site(img, d, t_local, box, ind, stagger=True):
-    name, bg, fg, ac, motif = ind
-    x0, y0, x1, y1 = box; s = (x1 - x0) / CW
-    def R(a, b, c, e): return (x0 + a * s, y0 + b * s, x0 + c * s, y0 + e * s)
-    d.rounded_rectangle(box, radius=round(36 * s), fill=bg)
-    def k(i): return expo_out((t_local - 2 * i) / 8) if stagger else 1.0
-    # nav
-    u = k(0)
-    d.text((x0 + 40 * s, y0 + 72 * s), name.title() + ' & Co.', font=font(max(8, round(30 * s)), 'Bold'), fill=fg, anchor='ls')
-    for i in range(3):
-        d.rounded_rectangle(R(500 + i * 75, 55, 500 + i * 75 + 50 * u, 66), radius=round(5 * s), fill=fg)
-    # headline
-    u = k(1)
-    d.text((x0 + 40 * s, y0 + (250 + 40 * (1 - u)) * s), name, font=font(max(8, round(170 * s)), 'Black'), fill=fg, anchor='ls')
-    # motif image
-    u = k(2)
-    top = 300
-    d.rounded_rectangle(R(40, top, 720, top + 330 * u), radius=round(24 * s), fill=ac)
-    if u > .5:
-        if motif == 'circle': d.ellipse(R(250, top + 50, 510, top + 310), fill=bg)
-        elif motif == 'arch': d.rounded_rectangle(R(270, top + 40, 490, top + 330), radius=round(110 * s), fill=bg)
-        elif motif == 'bars':
-            for i in range(5): d.rectangle(R(110 + i * 110, top + 260 - i * 45, 170 + i * 110, top + 300), fill=bg)
-        elif motif == 'window':
-            for i in range(3):
-                for j in range(2): d.rectangle(R(150 + i * 160, top + 50 + j * 130, 250 + i * 160, top + 150 + j * 130), fill=bg)
-        else: d.ellipse(R(180, top + 40, 560, top + 290), fill=BLACK)
-    # text lines + button
-    u = k(3)
-    for i, wd in enumerate((600, 520, 380)):
-        d.rounded_rectangle(R(40, 670 + i * 34, 40 + wd * u, 688 + i * 34), radius=round(6 * s), fill=mix(bg, fg, .55))
-    u = k(4)
-    d.rounded_rectangle(R(40, 790 - 0, 40 + 260 * u, 840), radius=round(25 * s), fill=ac)
+def build_time(t):
+    """Compress the original 0-150f build into 0-90f: hook x1.33, build x2."""
+    return t * 60 / 45 if t < 45 else 60 + (t - 45) * 2
 
-def scene_industries(img, d, t):
+def scene_build2(img, d, t):
+    scene_build(img, d, build_time(t))
+
+def scene_montage(img, d, t):
     grid_bg(d, t)
-    lt = t - 180
-    if t < 300:
-        idx = int(lt // 30); tl = lt - idx * 30
-        enter = expo_out(prog(t, 180, 9)); dx = lerp(1300, 0, enter)
-        # fast scroll through the real page: hold 4f, expo in-out to ~60% of page
-        sc = 0 if tl < 4 else 0.6 * (expo_in(prog(tl, 4, 10)) * 0.5 + expo_out(prog(tl, 9, 16)) * 0.5)
-        if idx > 0 and tl < 8:
-            phone(img, d, SITES[idx - 1], CX + dx, 1000, 0.6, 0.9)
-            layer = img.copy(); ld = ImageDraw.Draw(layer)
-            box = phone(layer, ld, SITES[idx], CX + dx, 1000, 0, 0.9)
-            u = expo_out(tl / 7); yl = lerp(box[3] + 14, box[1] - 14, u)
-            m = Image.new('L', img.size, 0); ImageDraw.Draw(m).rectangle((0, yl, W, H), fill=255)
-            img.paste(layer, (0, 0), m)
-            d.line((box[0] - 40, yl, box[2] + 40, yl), fill=LIME, width=6)
-        else:
-            phone(img, d, SITES[idx], CX + dx, 1000, sc, 0.9)
-        lab = SITES[idx]['label']
-        d.text((90, 250), f'{idx + 1:02d}', font=font(40, 'Medium'), fill=LIME, anchor='ls')
-        d.text((150, 250), lab, font=font(40, 'Medium'), fill=CREAM, anchor='ls')
+    i = max(k for k in range(NS) if CUTS[k] <= t)
+    lt = t - CUTS[i]
+    k = min(7, int(lt))
+    style = i % 4
+    cx, cy, sc = CX, 1110, 0.86
+    if style == 1:   # whip in from right
+        cx += 700 * (1 - expo_out(lt / 4))
+    elif style == 2: # punch zoom
+        sc *= lerp(1.12, 1.0, expo_out(lt / 5))
+    elif style == 3: # whip in from left
+        cx -= 700 * (1 - expo_out(lt / 4))
+    if style in (1, 3) and lt < 4 and i > 0:  # previous clip leaves the other way
+        px = CX - (700 if style == 1 else -700) * expo_in(lt / 4)
+        phone_frame(img, d, clip(ORDER[i - 1], 7), px, cy, 0.86)
+    box = phone_frame(img, d, clip(ORDER[i], k), cx, cy, sc)
+    if style == 0 and lt < 3:  # lime scan line on hard cut
+        yl = lerp(box[3], box[1], lt / 3); d.line((box[0] - 30, yl, box[2] + 30, yl), fill=LIME, width=6)
+    # header
+    d.text((90, 250), f'{i + 1:02d}', font=font(44, 'Bold'), fill=LIME, anchor='ls')
+    d.text((150, 250), f'/ {NS}', font=font(44, 'Medium'), fill=GRAY, anchor='ls')
+    if t < 180:
+        slam_word(d, t, 90, 380, 'ANY', 140, CREAM)
+        slam_word(d, t, 98, 520, 'STYLE.', 140, LIME)
     else:
-        # 300-329: desktop versions slam in a 2x2 grid
-        for i, site in enumerate(SITES):
-            u = expo_out(prog(t, 300 + 2 * i, 8))
-            if u <= 0: continue
-            w, h = 440, 275
-            x = 90 + (i % 2) * 460 + w / 2; y = 760 + (i // 2) * 300 + h / 2
-            sc = lerp(1.25, 1.0, u)
-            ww, hh = round(w * sc), round(h * sc)
-            shot = fit_cover(site, ww, hh, 'desk')
-            img.paste(shot, (round(x - ww / 2), round(y - hh / 2)), rounded_mask(ww, hh, 16))
-        d.text((90, 1440), 'MOBILE + DESKTOP', font=font(40, 'Medium'), fill=CREAM, anchor='ls')
-    slam_word(d, t, 180, 330, 'ANY', 150, CREAM)
-    slam_word(d, t, 195, 480, 'BRAND.', 150, LIME)
+        slam_word(d, t, 180, 380, 'ANY', 140, CREAM)
+        slam_word(d, t, 188, 520, 'MOOD.', 140, LIME)
 
-# ---------------------------------------------------------------- S4 : payoff
-def scene_payoff(img, d, t):
-    if 390 <= t < 405: return  # one beat of pure black
-    if t < 390:
-        grid_bg(d, t)
-        for i, site in enumerate(SITES):
-            u = expo_out(prog(t, 330 + 2 * i, 10))
-            ang = (i - 1.5) * 10
-            tx, ty = 540 + (i - 1.5) * 190, 1230 + abs(i - 1.5) * 40
-            sx, sy = lerp(540, tx, u), lerp(1040, ty, u)
-            sc = lerp(1.0, 0.42, u)
-            w, h = round(PW * sc), round(PH * sc)
-            tile = Image.new('RGBA', (w + 20, h + 20), (0, 0, 0, 0)); td = ImageDraw.Draw(tile)
-            td.rounded_rectangle((0, 0, w + 19, h + 19), radius=round(60 * sc), fill=(28, 28, 30, 255))
-            tile.paste(fit_cover(site, w, h), (10, 10), rounded_mask(w, h, round(46 * sc)))
-            tile = tile.rotate(-ang * u, expand=True, resample=Image.BICUBIC)
-            img.paste(tile, (round(sx - tile.width / 2), round(sy - tile.height / 2)), tile)
-        slam_word(d, t, 345, 560, 'DESIGN THAT', 120, CREAM)
-        slam_word(d, t, 360, 720, 'MOVES.', 190, LIME)
+def scene_effects(img, d, t):
+    grid_bg(d, t)
+    zoom = 1 + 0.05 * expo_out(prog(t, 330, 8)) + 0.05 * expo_out(prog(t, 345, 8))
+    cols, rows, tw, th, gap = 5, 6, 180, 150, 10
+    gw, gh = cols * tw + (cols - 1) * gap, rows * th + (rows - 1) * gap
+    ox, oy = (W - gw) / 2, 560
+    for n, cid in enumerate(FX_IDS):
+        u = expo_out(prog(t, S3_END + n, 6))
+        if u <= 0: continue
+        c, r = n % cols, n // cols
+        cx = ox + c * (tw + gap) + tw / 2; cy = oy + r * (th + gap) + th / 2
+        cx = W / 2 + (cx - W / 2) * zoom; cy = 1040 + (cy - 1040) * zoom
+        s = lerp(0.4, 1.0, u) * zoom
+        w, h = max(2, round(tw * s)), max(2, round(th * s))
+        k = int((t // 2 + n) % 10)
+        img.paste(fx(cid, k, w, h), (round(cx - w / 2), round(cy - h / 2)), rounded_mask(w, h, 12))
+    slam_word(d, t, S3_END, 390, '+30', 170, LIME)
+    slam_word(d, t, S3_END + 15, 500, 'EFFECTS.', 120, CREAM)
+
+def scene_finale(img, d, t):
+    if BLACK_AT <= t < LOGO_AT: return
+    if t < BLACK_AT:
+        tw, th = 200, 356
+        for r in range(4):
+            y = 260 + r * (th + 20)
+            off = (t - S4_END) * (9 if r % 2 == 0 else -9) + r * 130
+            for j in range(-1, 8):
+                site = ORDER[(r * 7 + j) % NS]
+                x = round(j * (tw + 20) + off % (tw + 20) - 60)
+                img.paste(clip(site, 0, tw, th), (x, y), rounded_mask(tw, th, 18))
+        # darken behind words
+        ov = Image.new('L', (W, H), 0); ImageDraw.Draw(ov).rectangle((0, 760, W, 1160), fill=210)
+        img.paste(BLACK, (0, 0, W, H), ov)
+        slam_word(d, t, S4_END, 900, 'DESIGN THAT', 120, CREAM)
+        slam_word(d, t, S4_END + 8, 1080, 'MOVES.', 190, LIME)
         return
-    # logo
-    u = expo_out(prog(t, 405, 8))
+    u = expo_out(prog(t, LOGO_AT, 8))
     sc = lerp(1.15, 1.0, u)
     f = font(round(300 * sc), 'Black')
     d.text((W / 2 - 20, 980), 'Vern', font=f, fill=CREAM, anchor='ms')
@@ -336,16 +307,16 @@ def scene_payoff(img, d, t):
         uu = expo_out(prog(t, 411, 8))
         d.text((W / 2, 1080 + lerp(30, 0, uu)), 'design studio', font=font(64, 'Medium'), fill=mix(BLACK, CREAM, uu), anchor='ms')
     if t >= 420:
-        uu = expo_out(prog(t, 420, 8))
-        w2 = 220 * uu
+        uu = expo_out(prog(t, 420, 8)); w2 = 220 * uu
         d.rounded_rectangle((W / 2 - w2, 1180, W / 2 + w2, 1270), radius=45, fill=LIME)
         if uu > .7: d.text((W / 2, 1240), 'DM for a quote', font=font(44, 'Bold'), fill=BLACK, anchor='ms')
 
 def frame(t):
     img = Image.new('RGB', (W, H), BLACK); d = ImageDraw.Draw(img)
-    if t < 180: scene_build(img, d, t)
-    elif t < 330: scene_industries(img, d, t)
-    else: scene_payoff(img, d, t)
+    if t < S2_END: scene_build2(img, d, t)
+    elif t < S3_END: scene_montage(img, d, t)
+    elif t < S4_END: scene_effects(img, d, t)
+    else: scene_finale(img, d, t)
     return img
 
 def frame_blur(f, sub=3):
@@ -365,38 +336,31 @@ def audio():
         i = at(fr); j = min(n, i + len(sig)); out[i:j] += gain * sig[: j - i]
     tt = np.arange(int(SR * .45)) / SR
     kick = np.sin(2 * np.pi * (45 + 110 * np.exp(-tt * 30)) * tt) * np.exp(-tt * 9)
-    hat_t = np.arange(int(SR * .06)) / SR
-    hat = rng.standard_normal(len(hat_t)) * np.exp(-hat_t * 70); hat = np.diff(hat, prepend=0)
+    ht = np.arange(int(SR * .06)) / SR
+    hat = np.diff(rng.standard_normal(len(ht)) * np.exp(-ht * 70), prepend=0)
     ct = np.arange(int(SR * .03)) / SR
     click = np.sin(2 * np.pi * 2400 * ct) * np.exp(-ct * 220)
     wt = np.arange(int(SR * .35)) / SR
-    noise = rng.standard_normal(len(wt))
-    sweep = np.convolve(noise, np.ones(12) / 12, 'same') * np.sin(np.pi * wt / wt[-1]) ** 2
-    whoosh = sweep * 0.9
+    whoosh = np.convolve(rng.standard_normal(len(wt)), np.ones(12) / 12, 'same') * np.sin(np.pi * wt / wt[-1]) ** 2
     it = np.arange(int(SR * 1.2)) / SR
-    impact = (np.sin(2 * np.pi * (38 + 90 * np.exp(-it * 12)) * it) * np.exp(-it * 3.2)
-              + 0.25 * rng.standard_normal(len(it)) * np.exp(-it * 18))
+    impact = np.sin(2 * np.pi * (38 + 90 * np.exp(-it * 12)) * it) * np.exp(-it * 3.2) + 0.25 * rng.standard_normal(len(it)) * np.exp(-it * 18)
     bt = np.arange(int(SR * .5)) / SR
-    bass_note = lambda hz: np.sin(2 * np.pi * hz * bt) * np.minimum(1, bt * 200) * np.exp(-bt * 4)
+    def bass(hz): return np.sin(2 * np.pi * hz * bt) * np.minimum(1, bt * 200) * np.exp(-bt * 4)
     roots = [55.0, 55.0, 65.41, 49.0]
-    for b in range(30):
+    for b in range(26):            # beats 0-25; beat 26 (390f) silent; logo at 405
         fr = b * BEAT
-        if 26 <= b <= 26 or b in (27,): pass
-        if b == 26: continue  # 390f silent beat
-        if b >= 27: break
         add(kick, fr, .9)
-        add(hat, fr + 7.5, .25)
-        if b >= 4: add(bass_note(roots[(b // 2) % 4]), fr + 7.5, .35)
-    for fr in (12, 60, 75, 90, 105, 112, 302, 304, 306, 308): add(click, fr, .5)
-    add(impact * .5, 120, .6)
-    for fr in (135, 165, 210, 240, 270, 300, 330): add(whoosh, fr - 4, .55)
-    # riser 330 -> 390
-    rt = np.arange(at(390) - at(330)) / SR
-    fr_hz = 200 + 1800 * (rt / rt[-1]) ** 2
-    riser = (np.sin(2 * np.pi * np.cumsum(fr_hz) / SR) * 0.4 + 0.3 * rng.standard_normal(len(rt))) * (rt / rt[-1]) ** 2
-    add(riser, 330, .5)
-    add(impact, 405, 1.0)
-    add(click, 420, .5)
+        if b >= 3: add(bass(roots[(b // 2) % 4]), fr + 7.5, .35)
+        if b < 6 or b >= 19: add(hat, fr + 7.5, .25)
+    for c in CUTS[:-1]: add(hat, c, .35); add(click, c, .25)               # every site cut
+    for fr in (6, 52, 59, 67, 74, 79): add(click, fr, .5)                   # build clicks
+    for n in range(0, 30, 3): add(click, S3_END + n, .3)                   # effect tiles
+    for fr in (S2_END, S3_END, S4_END): add(whoosh, fr - 4, .6)
+    rt = np.arange(at(BLACK_AT) - at(345)) / SR
+    fhz = 200 + 1800 * (rt / rt[-1]) ** 2
+    riser = (np.sin(2 * np.pi * np.cumsum(fhz) / SR) * 0.4 + 0.3 * rng.standard_normal(len(rt))) * (rt / rt[-1]) ** 2
+    add(riser, 345, .5)
+    add(impact, LOGO_AT, 1.0); add(click, 420, .5)
     out /= max(1e-6, np.abs(out).max()) / 0.8
     return out
 
@@ -405,15 +369,15 @@ def write_wav(path, sig):
     with wave.open(str(path), 'wb') as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
 
-def proof(frames=(20, 45, 100, 128, 145, 195, 252, 318, 370, 430)):
+def proof(frames=(15, 40, 70, 86, 120, 200, 250, 300, 340, 375, 420)):
     out = JOB / 'proof'; out.mkdir(exist_ok=True)
     thumbs = []
     for f in frames:
         im = frame(f); im.save(out / f'f{f:03d}.png')
         th = im.resize((270, 480)); thumbs.append((f, th))
-    sheet = Image.new('RGB', (5 * 280 + 10, 2 * 520 + 10), (30, 30, 32)); d = ImageDraw.Draw(sheet)
+    sheet = Image.new('RGB', (6 * 280 + 10, 2 * 520 + 10), (30, 30, 32)); d = ImageDraw.Draw(sheet)
     for i, (f, th) in enumerate(thumbs):
-        x, y = 10 + (i % 5) * 280, 10 + (i // 5) * 520
+        x, y = 10 + (i % 6) * 280, 10 + (i // 6) * 520
         sheet.paste(th, (x, y)); d.text((x, y + 485), f'{f}f  {f / FPS:.2f}s', font=font(24, 'Medium'), fill=CREAM)
     sheet.save(out / 'contact.png')
 

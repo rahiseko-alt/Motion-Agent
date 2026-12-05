@@ -5,3 +5,5 @@ node_modules/
 # Motion Agent: 案件は残す（作業環境が毎回消えるため）。抽出した全フレームだけは重いので除外
 jobs/*/analysis/frames/
 examples/sample.mp4
+jobs/*/assets/captures/rec/
+jobs/*/assets/captures/rive/
