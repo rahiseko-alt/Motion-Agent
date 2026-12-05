@@ -7,3 +7,4 @@ jobs/*/analysis/frames/
 examples/sample.mp4
 jobs/*/assets/captures/rec/
 jobs/*/assets/captures/rive/
+jobs/*/output/audio_raw.wav

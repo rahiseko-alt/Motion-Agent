@@ -361,8 +361,9 @@ def audio():
     riser = (np.sin(2 * np.pi * np.cumsum(fhz) / SR) * 0.4 + 0.3 * rng.standard_normal(len(rt))) * (rt / rt[-1]) ** 2
     add(riser, 345, .5)
     add(impact, LOGO_AT, 1.0); add(click, 420, .5)
-    out /= max(1e-6, np.abs(out).max()) / 0.8
-    return out
+    out /= max(1e-6, np.abs(out).max())
+    out = np.tanh(out * 3.0) / np.tanh(3.0)   # gentle saturation to tame peaks
+    return out * 0.8
 
 def write_wav(path, sig):
     pcm = (np.clip(sig, -1, 1) * 32767).astype('<i2')
@@ -383,10 +384,18 @@ def proof(frames=(15, 40, 70, 86, 120, 200, 250, 300, 340, 375, 420)):
 
 def video():
     out = JOB / 'output'; out.mkdir(exist_ok=True)
-    wav = out / 'audio.wav'; write_wav(wav, audio())
+    raw = out / 'audio_raw.wav'; write_wav(raw, audio())
+    wav = out / 'audio.wav'
+    # loudness: measure, apply static gain to -14 LUFS, then limit peaks (true peak target <= -1.5 dBTP)
+    r = subprocess.run(['ffmpeg', '-nostdin', '-hide_banner', '-i', str(raw), '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True, check=True)
+    import re as _re
+    lufs = float(_re.findall(r'I:\s*([-\d.]+) LUFS', r.stderr)[-1])
+    gain = -14.0 - lufs + 2.2   # limiter removes ~2 dB; pre-compensate
+    subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-i', str(raw), '-af',
+                    f'lowpass=f=15000,volume={gain:.2f}dB,aresample=192000,alimiter=limit=0.68:attack=1:release=40:level=false,aresample=48000', '-ar', '48000', str(wav)], check=True)
     cmd = ['ffmpeg', '-nostdin', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', 'pipe:0',
            '-i', str(wav), '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p',
-           '-af', 'loudnorm=I=-14:TP=-1.5:LRA=7', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-t', str(N / FPS), '-movflags', '+faststart', str(out / 'final.mp4')]
+           '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-t', str(N / FPS), '-movflags', '+faststart', str(out / 'final.mp4')]
     with subprocess.Popen(cmd, stdin=subprocess.PIPE) as p:
         for f in range(N):
             p.stdin.write(frame_blur(f).tobytes())

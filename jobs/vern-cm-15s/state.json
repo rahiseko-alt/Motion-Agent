@@ -1,9 +1,17 @@
 {
   "rules": {
-    "evidence": "利用者発言 2026-12-05: 「動きそうにします。A でお願いします。」— 動きの規則への承認と解釈（音声入力の誤変換の可能性あり。異議があれば撤回）",
+    "evidence": "利用者発言 2026-12-05「おｋ」— 直前の提示（全25サイト＋30エフェクト版の規則と絵コンテ、両方の承認として記録すると明示）への回答",
     "hashes": {
-      "brief.json": "0da3b0c66c947b0ea3c228eeadcfcc42abd266a842e8876062c73d60c53b4574",
-      "motion-rules.md": "0d9945182b3d0b6f048a65913d2651040a18d0f1e6f1b0dfb4e87d092a566f4a"
+      "brief.json": "8499b55453ef6e6b84f23f50b80f9c101305e362c985d9dde8f7cdeabc659ff4",
+      "motion-rules.md": "8795ae93143de352e116f01ad6f2df440902d10b95fc54059d6ea3aa56ade4ef"
+    }
+  },
+  "storyboard": {
+    "evidence": "利用者発言 2026-12-05「おｋ」— 直前の提示（全25サイト＋30エフェクト版の規則と絵コンテ、両方の承認として記録すると明示）への回答",
+    "hashes": {
+      "brief.json": "8499b55453ef6e6b84f23f50b80f9c101305e362c985d9dde8f7cdeabc659ff4",
+      "motion-rules.md": "8795ae93143de352e116f01ad6f2df440902d10b95fc54059d6ea3aa56ade4ef",
+      "storyboard.md": "9eae20bdc8516a06fe6e44adfe6877010e6464a8ccd296b34a3c85e7d07e9128"
     }
   }
 }
