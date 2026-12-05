@@ -1,0 +1,12 @@
+{
+  "status": "gates_passed",
+  "video_sha256": "bd77db38911483f9ab628c212e7bbc036d1367e6587b6eda992c9c272be70973",
+  "qa_sha256": "b5dbb671bd7e2bc757099471802306ee88e1f043617d9e90db8ae8fbb3238041",
+  "review_sha256": "5cb3da08d31c82aee4bf7212e9cacfc189f9317a87456bfc7102bbd451333ac1",
+  "approval": {
+    "brief.json": "edd8878cf52462cacf34178028eb21e2e150e1808f3bcc916ee433eb0dc7b532",
+    "motion-rules.md": "d211de2f77f2d0f2b0ff8a9b6355848b32a58ab025853716dc7a8dad7946a809",
+    "storyboard.md": "d8bb016d77fd57c3540d8363796bb243c16757357e179b6e9e4a8364a9422283"
+  },
+  "note": "Recorded review evidence is not independently authenticated by this CLI."
+}

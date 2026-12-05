@@ -1,50 +1,101 @@
 {
-  "video_sha256": "",
+  "video_sha256": "bd77db38911483f9ab628c212e7bbc036d1367e6587b6eda992c9c272be70973",
+  "review_round": 2,
+  "reviewer": "independent critic subagent (Claude, separate context, did not build the video)",
+  "method_summary": "Verified sha256; ffprobe (1080x1920, 30fps, 900 frames). Contact sheet every 15f, full-res frames and labelled strips around every changed area (S2 tagline, whips, utsuroi tap, S4 cuts, DM tap); per-frame luma/diff for black/frozen/jumps; pixel bounding boxes for safe area; ebur128 true-peak loudness; FFT band-split per-frame energy for kick/click/whoosh/hat/riser timing. Verified each of the 6 claimed fixes and checked for regressions. No project files modified.",
+  "fix_verification": {
+    "1_s2_tagline": "verified: ~812px wide (x135-947), constant size 120-176f, above the phone, no overlap",
+    "2_s4_own_demos": "verified: 600-689 cuts at 600/622.5/645/667.5 use sui, utsuroi, nagi, aoi with '制作例（デモ）' on dark band; wall 690-749 unchanged as stated",
+    "3_utsuroi_tap": "verified: footage still 532-552, touch ring on 予約する, click at 540f",
+    "4_whip_labels": "verified: 460f shows incoming phone; label reveal starts 461f, full by 464f",
+    "5_aoi_0.6x": "verified: aoi stays on interior photo through the segment; blank splash at 320-336 remains (low)",
+    "6_dm_tap": "verified: touch ring at right end of the button, CTA text unobscured (806-820)"
+  },
   "items": {
     "story": {
-      "status": "unmeasured",
-      "method": "",
-      "evidence": ""
+      "status": "pass",
+      "method": "Contact sheet every 15f plus full-res frames and labelled strips; silent read-through.",
+      "evidence": "Hook 6-89f; logo at 97f; 'お店のWebサイト制作' readable 120-176f (company + service clear by ~4s, well inside 6s). Three labelled demo sites 180-599, S4 own-demo cuts 600-689 + wall 690-749, CTA 770-899. Works without sound."
     },
     "exact_copy": {
-      "status": "unmeasured",
-      "method": "",
-      "evidence": ""
+      "status": "pass",
+      "method": "Visual read of every text line at full res (135,160,250,400,520,630,645,700,830,899) and strips.",
+      "evidence": "All 13 brief exact_copy strings verbatim, no extra punctuation, no tofu (、？＆ render). New S4 note reads exactly '制作例（デモ）' (630f, x388-662 y1417-1458). 'Vern design studio' set on two lines (same words). 'Webサイト制作のご相談は' is 13 chars vs 12-char guideline (approved copy; note only)."
     },
     "safe_area": {
-      "status": "unmeasured",
-      "method": "",
-      "evidence": ""
+      "status": "pass",
+      "method": "Pixel bounding boxes of bright/lime text on full-res frames.",
+      "evidence": "S2 tagline 135f x135-947 y965-1063; 160f x135-947 y528-625 (round-1 overflow x56-1029 fixed). S1 x180-885 y290-632; labels 250f x232-846, 520f x232-850; 400f 'まつげ・美容サロン' x87-1002 (2px over, negligible, unchanged); S4 note y1417-1458 (inside y<=1460, near edge); S4 headline 700f x156-921 y339-563; S5 x140-937 y549-1249."
     },
     "contrast": {
-      "status": "unmeasured",
-      "method": "",
-      "evidence": ""
+      "status": "pass",
+      "method": "Visual check of text over backgrounds; hold counted frame by frame on 270x480 extraction.",
+      "evidence": "Tagline now constant size (~812px wide, 80px) and continuously readable 120-176f (~56f; only 150-151 show an echo trail) and sits above the wireframe phone with no overlap (160f). S4 note white on dark band (band luma ~8). Other holds unchanged and >=45f: labels ~120-140f each, '動きまでデザイン' ~647-749, CTA 770-899."
     },
     "motion": {
-      "status": "unmeasured",
-      "method": "",
-      "evidence": ""
+      "status": "pass",
+      "method": "Per-frame mean abs diff and luma over all 900 frames; strips at 112-180, 320-348, 456-464, 526-558, 600-689, 806-820.",
+      "evidence": "No black frames (min luma = intended 90-96 black), no frozen footage outside the 830-899 hold; large diffs only at cuts (169,180,320,460,600,623,645,668,690,750). 460f now shows the incoming phone (empty-frame defect fixed); labels begin revealing at the cut (461f) and are full by 464f. utsuroi held still 532-552 with tap on 予約する. Eliza Doltu black loading frame gone (S4 uses own sites). Remaining low items: 150f echo trail on logo/tagline exit; aoi page shows its blank green 'aoi' splash ~320-336f."
     },
     "style_match": {
-      "status": "unmeasured",
-      "method": "",
-      "evidence": ""
+      "status": "na",
+      "method": "No reference video (brief.reference=null); checked against self-authored motion-rules.md.",
+      "evidence": "Palette #0B0B0C/#F2F0EB/#C6FF3D and Noto Sans CJK Bold/Inter Display as specified; lime only on emphasis words, labels and the DM button."
     },
     "audio_sync": {
-      "status": "unmeasured",
-      "method": "",
-      "evidence": ""
+      "status": "pass",
+      "method": "ffmpeg ebur128 peak=true; FFT band split (<150Hz kick, >2kHz click/hat/whoosh) per 1/30s frame; kick rise test at every beat.",
+      "evidence": "Integrated -14.6 LUFS (target -14±2), true peak -2.8 dBTP (<= -1), LRA 2.2 LU. Silence -120 dB frames 89-95, impact onset ~96.9f, impact 750f. Kick on every beat except 90 (intended), 105 and 765 (masked by impact tails). Clicks exactly at 540f and 810f; assembly clicks 152-160f; whooshes at 75-82, 177-186, 317-326, 457-465, 597-606; S4 hats on each 22.5f cut (622/645/667) plus offbeats; riser 735-749. No regression vs round 1."
     },
     "rights": {
-      "status": "unmeasured",
-      "method": "",
-      "evidence": ""
+      "status": "pass",
+      "method": "Read assets/rights.md and brief.reference_rights; checked on-screen labels and S4 content; judged as an internal demo delivery per coordinator instruction.",
+      "evidence": "Hero examples carry '制作例（デモ）0N/03'; S4 cuts 600-689 now use only own demo sites (sui, utsuroi, nagi, aoi) with a '制作例（デモ）' note. The 690-749 25-site wall still includes 20 real-company recreations without on-screen label; rights.md honestly discloses that each company's permission is unconfirmed [未確認]. PUBLICATION CONDITION: not publishable/ad-deliverable until each company's permission is confirmed, or the wall is rebuilt from own sites / labelled as recreations."
     },
     "independent_review": {
-      "status": "unmeasured",
-      "method": "",
-      "evidence": ""
+      "status": "pass",
+      "method": "Separate subagent context that did not build the video, working from the rendered file and plan docs only.",
+      "evidence": "Same model family as the builder; no reference video so no randomized side-by-side comparison; taste is one reviewer's view."
     }
-  }
+  },
+  "defects": [
+    {
+      "frame": "690-749 (23.0-25.0s)",
+      "evidence": "25-site wall includes 20 real-company recreations (e.g. CHRISTEN, MindMarket) with no on-screen label",
+      "severity": "medium (blocks publication only)",
+      "cause": "Approved storyboard keeps the full wall; permissions unconfirmed",
+      "fix": "Before any public release: confirm permissions, or rebuild the wall from own sites / add a recreation label"
+    },
+    {
+      "frame": "148-151 (4.9-5.0s)",
+      "evidence": "Logo and tagline exit with a triple echo trail",
+      "severity": "low",
+      "cause": "Echo/trail exit effect (rules allow colour split only 1-2f at scene head)",
+      "fix": "Replace with plain expo-in move/scale exit 4-6f"
+    },
+    {
+      "frame": "320-336 (10.7-11.2s)",
+      "evidence": "aoi phone shows a plain green splash with only 'aoi' for ~12-15f before content fades in",
+      "severity": "low",
+      "cause": "Clip in-point at the site's loading splash",
+      "fix": "Trim aoi in-point ~12f later"
+    },
+    {
+      "frame": "400 (13.3s)",
+      "evidence": "'まつげ・美容サロン' bbox x87-1002 (2px past x1000)",
+      "severity": "low",
+      "cause": "Label width at 96px font",
+      "fix": "Reduce tracking slightly or 94px font"
+    }
+  ],
+  "taste": {
+    "score": 7,
+    "notes": "Clear 6-second message, legible, on-beat; S2 now reads cleanly. Remaining polish is minor.",
+    "top_fixes": [
+      "690-749 (23.0-25.0s): Before any public release: confirm permissions, or rebuild the wall from own sites / add a recreation label",
+      "148-151 (4.9-5.0s): Replace with plain expo-in move/scale exit 4-6f",
+      "320-336 (10.7-11.2s): Trim aoi in-point ~12f later"
+    ]
+  },
+  "overall": "PASS"
 }
