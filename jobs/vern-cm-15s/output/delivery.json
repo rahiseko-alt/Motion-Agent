@@ -1,13 +1,12 @@
 {
-  "status": "rejected_by_user",
-  "video_sha256": "b40cb286efed76dee53d394d5ed5f545b206552e74ea061a2d69c3ceef284bc7",
-  "qa_sha256": "09eb6265126625ad81a0802bf8efaaeaf75620ecef9b9d659bb3db73b773d327",
-  "review_sha256": "a7f886d5a962d21b58fbfc5bba4f96aea990bf78205c8c4e63605ec6413f0351",
+  "status": "gates_passed",
+  "video_sha256": "60d17b4caf6fc27ef8a473d1c88e353e5e3fe3c43297a371e54c623ac05b1e87",
+  "qa_sha256": "76f9e40d11c8b172fc1b8eec9ec087cec8278aaf393e75cf9906cc17c1329769",
+  "review_sha256": "56d1261e67ec248b073be0e3c645ec29563a7bdc47b1010194623f475d380659",
   "approval": {
-    "brief.json": "8499b55453ef6e6b84f23f50b80f9c101305e362c985d9dde8f7cdeabc659ff4",
-    "motion-rules.md": "8795ae93143de352e116f01ad6f2df440902d10b95fc54059d6ea3aa56ade4ef",
-    "storyboard.md": "9eae20bdc8516a06fe6e44adfe6877010e6464a8ccd296b34a3c85e7d07e9128"
+    "brief.json": "8b3296116abcf7c24cd2845724d6cb4d21266cbb73e9d449eeece7e1658cbc1b",
+    "motion-rules.md": "7146df12cc049d4631a42d7abeb53410860bb92ccb4a2660f07e05261136dce8",
+    "storyboard.md": "095c7fad1015f3a006100beb17c8050b74a88b125cd5e13350154f16f6ab215e"
   },
-  "note": "Recorded review evidence is not independently authenticated by this CLI.",
-  "user_feedback": "2026-12-05「なんかさ、動くアニメ？みたいなところしょぼすぎ。あとエフェクトのところもしょぼい」「全然合格じゃないよ」"
+  "note": "Recorded review evidence is not independently authenticated by this CLI."
 }

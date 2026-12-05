@@ -1,56 +1,137 @@
 {
-  "video_sha256": "b40cb286efed76dee53d394d5ed5f545b206552e74ea061a2d69c3ceef284bc7",
-  "items": {
-    "story": {
-      "status": "pass",
-      "method": "独立審査（別コンテキスト、2回目）: Re-extracted all 450 frames; contact sheets every 3rd frame (s1-s5.png), viewed without audio",
-      "evidence": "The arc is unchanged and clear: NEED A / WEBSITE? (12-44f) -> wire build into the nagi site, LIVE. at 84f -> 25 site recordings with counter 01/25..25/25 and ANY STYLE. / ANY MOOD. (90-277f) -> +30 EFFECTS. wall (278-359f) -> DESIGN THAT MOVES. (360-389f) -> black (390-404f) -> Vern. / design studio / DM for a quote (405-449f)"
-    },
-    "exact_copy": {
-      "status": "pass",
-      "method": "独立審査（別コンテキスト、2回目）: Visual read of full-res frames 30, 60-87, 100, 150, 200, 300, 380, 440",
-      "evidence": "Every storyboard string is present, spelled correctly and unclipped. Notes, not defects: the logo is styled 'Vern.'; 'DM for a quote' is still 【仮】 (provisional) in the storyboard and needs explicit user confirmation before publishing"
-    },
-    "safe_area": {
-      "status": "pass",
-      "method": "独立審査（別コンテキスト、2回目）: Pixel bounding boxes (cream/lime thresholds) on full-res frames, plus a red-box overlay of x80-1000/y260-1460 (safe.png)",
-      "evidence": "f30: NEED A/WEBSITE? text block starts at y=271 (round 1: 221). S3 counter at x=92, y=278 (was 218). ANY y=348-449, STYLE./MOOD. to y=581. +30 top y=264, EFFECTS. y<=500. DESIGN THAT x~140-940, MOVES. x173-908. Vern. x176-851 y762-983; design studio y1032-1093; CTA pill x240-839 y1170-1289. Decorative only: during the punch zooms the S4 tile wall reaches x=46 and y=1605 (f345), and the motion-blurred cursor at f0 sits at y1384-1548. Neither carries copy"
-    },
-    "contrast": {
-      "status": "pass",
-      "method": "独立審査（別コンテキスト、2回目）: WCAG ratios from the brand hex values; glyph measurement of the CTA; visual check of S5 over the bands",
-      "evidence": "Cream on #0B0B0C is 17.3:1 and lime on #0B0B0C is 16.7:1. The S5 headline sits on a dark scrim strip and is clearly legible. CTA label cap height is now 45px ('D', f440), meeting the 40px small-text rule (round 1: about 30px)"
-    },
-    "motion": {
-      "status": "pass",
-      "method": "独立審査（別コンテキスト、2回目）: Contact sheets plus a per-frame grey diff of all frames (from round 1, same method), and full-res checks of f0-7, f330, f345",
-      "evidence": "Hard cuts and whips on beats/half-beats; staggered word entries; tiles build one by one 279-309f. Punch zooms are now visible: the wall bbox grows from x104-? (f300) to x70-976 (f330) and x46-993 (f345). Static frames are only the intentional black beat and the end-card hold. No stray black or stuck frames. f0 now has a motion-blurred cursor entering (x892-988, y1384-1548), with the cursor settled by f4. That is technically motion from frame 0, but it is faint; the hook is still a small element on black until NEED A at 12f"
-    },
-    "style_match": {
-      "status": "na",
-      "method": "独立審査（別コンテキスト、2回目）: -",
-      "evidence": "No reference video (brief.reference=null); the video was judged against the brief and the custom motion-rules.md"
-    },
-    "audio_sync": {
-      "status": "pass",
-      "method": "独立審査（別コンテキスト、2回目）: Decoded the AAC track to a 48k mono wav. Per-frame RMS, sample-exact nonzero spans, high-pass onset detection, ffmpeg ebur128 with true peak",
-      "evidence": "Kicks on every beat to 375f. Click/hat on site cuts within ±0.5f (90, 98, 105, 112, 120 ... 270). The 90f cut click stands +11dB over the whoosh build-up. Whooshes present: energy rising into 90, onset 274.1, RMS -11.5dB at 354-360. Tile clicks at 284-305. Riser 345-389f: momentary loudness climbs to -11.5 LUFS at 13.0s. Silent beat: digital zero from 390.12f to 404.92f; the only residue is a 4ms tail at the start of 390f and an AAC pre-echo at -69dB in the last 2.5ms of 404f, both inaudible. Impact at 405f (-6.6dB RMS), decaying to silence by about 441f. CTA click onset at 420.0f. Integrated -14.8 LUFS (target -14±2); true peak -1.6 dBFS (rule: -1 dBFS or lower)"
-    },
-    "rights": {
-      "status": "pass",
-      "method": "独立審査（別コンテキスト、2回目）: Read assets/rights.md",
-      "evidence": "Now states 5 original works (Signal Lab + 4 fictional salon sites) + 20 recreations = 25, and adds a correction note explaining that brief.json's '4+21' is wrong but is left unedited because the brief is approval-hashed. The unconfirmed-permission issue for the real companies stays disclosed (【未確認】, permission needed before publishing). 4 sites are still flagged as template-derived 【曖昧】"
-    },
-    "independent_review": {
-      "status": "pass",
-      "method": "独立審査（別コンテキスト、2回目）: Separate critic sub-agent context (round 2)",
-      "evidence": "I did not make the video. I re-inspected from scratch and changed no project files; all outputs are in the scratchpad"
-    }
+ "video_sha256": "60d17b4caf6fc27ef8a473d1c88e353e5e3fe3c43297a371e54c623ac05b1e87",
+ "review_round": 4,
+ "previous_sha256": "6faa87637339ea19be1c1071fe003dc3016bd19447ebd097ec3e1217f7b48050",
+ "reviewer": "independent critic subagent (separate context, did not build the video)",
+ "method_summary": "sha256; every frame 488-511 viewed; per-frame mean abs pixel diff vs round-3 render (108x192 RGB); decoded-audio sample comparison vs round 3; ebur128; lime coverage. Items not affected by the change carried over from round 3.",
+ "items": {
+  "story": {
+   "status": "pass",
+   "method": "silent viewing",
+   "evidence": "Same arc as approved: NEED A WEBSITE? (ghost site flashes in box at 15-17/24-26/33-35/42-44f) -> WIRE..LIVE -> 25 sites ANY STYLE/ANY MOOD -> ANY EFFECT x13 -> DESIGN THAT MOVES -> black 810-824 -> Vern / design studio / DM for a quote."
   },
-  "critic_report": "analysis/review/critic-report-2.json（1回目の不合格: 効果音欠落・上端はみ出し等 → 修正後に再審査で合格）",
-  "open_issues": [
-    "呼びかけ文言「DM for a quote」は仮（利用者確認待ち）",
-    "実在企業サイト再現版20件は各社の許可未確認。公開・広告配信の前に許可が必要",
-    "冒頭0〜11fは文字なし（カーソルのみ）"
+  "exact_copy": {
+   "status": "pass",
+   "method": "visual read of sheets and full-res frames",
+   "evidence": "No trailing periods on LIVE/STYLE/MOOD/EFFECT/MOVES; 'Vern' without dot; labels 01 LIQUID..13 MASK unchanged. Minor (unchanged): unlisted '01/06' counter and 'FX' letterform; 5 tokens on screen at 690-719f."
+  },
+  "safe_area": {
+   "status": "pass",
+   "method": "full-res overlays f30,200,300,400,462,500,556,662,718,870",
+   "evidence": "Video differs from round 2 only in 90-449f and 490-509f (pixel diff), so other frames carry over. S3 headline/counter positions unchanged and inside; FX letters still x~59-1053 (minor)."
+  },
+  "contrast": {
+   "status": "pass",
+   "method": "full-res crops at effect starts/mids",
+   "evidence": "Prior fails fixed: dark backing (~y180-760) under headline+label in all S4 effects; LIQUID 462f white/lime on near-black; DUOTONE now violet/pink (662f) with lime EFFECT on dark band; HALFTONE dots cream. S3 headline sits on dark header backing over blurred backdrop; readable throughout. Round 3: unchanged outside S3/PARTICLES; S3 headline now has clear separation from card."
+  },
+  "motion": {
+   "status": "pass",
+   "method": "frame sequence review",
+   "evidence": "S3 card now 3D-tilted, alternating swing/push-in per cut over full-bleed blurred backdrop; S4 EFFECT punches; 720 white wash removed (720-721 now a short RGB-split ghost); end card has particle burst at 825-835, breathing, lime bars per beat (mean frame diff 0.58, max 3.2). Residual: MOVES still rises by opacity at ~726-732 (minor). Round 3: S3 card smaller/lower, top edge now clear of STYLE/MOOD in all sampled frames (e.g. 200, 260, 400f)."
+  },
+  "style_match": {
+   "status": "na",
+   "method": "no reference; checked against own motion-rules",
+   "evidence": "Lime >10% only at f0 (intended hook flash) and switch frame 670 — same as round 2. Loop seam unchanged (storyboard-intended)."
+  },
+  "audio_sync": {
+   "status": "pass",
+   "method": "ebur128 + per-frame RMS + 30-120 Hz energy",
+   "evidence": "-14.4 LUFS, true peak -1.5 dBTP, LRA 0.5 LU. Kick at 840f now present: low-band energy rises ~2.1x at 28.00-28.02 s (frame 840 RMS -8.4 dB vs -12.4 at 839); weaker than the 855f kick (~5.7x) because it sits on the impact tail. Silence 811-823 and impact 825 unchanged. Cuts/effect timing unchanged from round 2."
+  },
+  "rights": {
+   "status": "pass",
+   "method": "read assets/rights.md (per coordinator, effects line updated)",
+   "evidence": "Disclosure remains honest; per-company permission for the 20 reproduction sites still 【未確認】 and required before any publication/ads."
+  },
+  "independent_review": {
+   "status": "pass",
+   "method": "this review",
+   "evidence": "Separate context, did not build the video; same model family as builder."
+  }
+ },
+ "prior_defects_verification": [
+  {
+   "defect": "S3 card overlapping STYLE/MOOD",
+   "status": "fixed",
+   "evidence": "round 3; S3 pixels unchanged since"
+  },
+  {
+   "defect": "Missing kick at 840f",
+   "status": "fixed",
+   "evidence": "round 3; audio identical"
+  },
+  {
+   "defect": "PARTICLES never re-forms",
+   "status": "fixed",
+   "evidence": "490 intact site -> 492-503 scatter -> 504-505 type emerging from dots ('色と質感の手帖') -> 506-509 clean intact nagi page (header, heading, '質感を重ねる。'), held 4f before 510 halftone cut. Re-forms into a scrolled section of the site, so pixel correlation vs 490 stays low (0.3) — expected."
+  },
+  {
+   "defect": "FX letters outside safe area",
+   "status": "not_fixed",
+   "evidence": "minor, decorative"
+  },
+  {
+   "defect": "MOVES opacity rise 726-732",
+   "status": "not_fixed",
+   "evidence": "minor, known"
+  }
+ ],
+ "defects": [
+  {
+   "time": "23.0-24.0s (690-719f)",
+   "severity": "minor",
+   "evidence": "FX letters x~59-1053",
+   "cause": "oversize mask glyphs",
+   "fix": "scale to x80-1000"
+  },
+  {
+   "time": "24.2-24.4s (726-732f)",
+   "severity": "minor",
+   "evidence": "MOVES fades in",
+   "cause": "opacity entry",
+   "fix": "slam on 735"
+  },
+  {
+   "time": "15.0-23.9s",
+   "severity": "minor (taste)",
+   "evidence": "solid dark band over effects for 9 s",
+   "cause": "contrast plate",
+   "fix": "gradient scrim"
+  }
+ ],
+ "taste": {
+  "score_high_sense_and_fast": 7,
+  "previous_score": 7,
+  "verdict": "PARTICLES now has a readable payoff (scatter -> site re-forms). Other sections unchanged from round 3; remaining limits are the user-approved structure (12 s single-card S3, even 20f effect cadence) and the solid dark band in S4.",
+  "weakest_moments": [
+   {
+    "time": "3.0-15.0s (90-449f)",
+    "issue": "Better, but still the same card-in-centre template 25 times; second half doesn't accelerate.",
+    "fix": "Within the approved length, vary framing every ~4 cuts (two cards split, extreme close crop, card flip) and add scroll-speed ramps in 360-449."
+   },
+   {
+    "time": "15.0-23.9s (450-719f)",
+    "issue": "Static title bar over 13 evenly timed effects; reads as a filter catalogue.",
+    "fix": "Gradient scrim instead of solid band; let the headline react per effect (letters distorted by the current effect)."
+   },
+   {
+    "time": "27.5-30.0s (825-899f)",
+    "issue": "End card still small and minimal; lime bars tiny.",
+    "fix": "Larger logo, button press pulse on beats, underline sweep."
+   },
+   {
+    "time": "6.7-15.0s",
+    "issue": "Card/headline tangency looks unintended.",
+    "fix": "Clamp card top."
+   }
   ]
+ },
+ "overall": "PASS on all measurable items. Round-4 change verified: PARTICLES re-forms into the intact site by 506f and holds to 509f. No regressions: other frames effectively pixel-identical (<=0.88/255 encoder noise at 473-483, 512-529), audio sample-identical. Remaining minors: FX letters beyond safe area, MOVES fade-in 726-732, solid band in S4, structural cadence (user-approved). Taste 7/10. Publication still blocked pending third-party permissions (disclosed).",
+ "regression_check": {
+  "video": "Content change confined to 490-509f. Frames 473-483 and 512-529 differ by <=0.88/255 mean abs (encoder/GOP-level, no visible content change); all other frames <0.5/255.",
+  "audio": "Decoded audio sample-identical to round 3 (max abs diff 0, same length). -14.4 LUFS, LRA 0.5 LU (TP -1.5 dBTP as round 3).",
+  "lime": "Lime >10% only f0 and 670, unchanged."
+ }
 }
